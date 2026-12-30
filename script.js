@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- RECHERCHE SUR LE SITE ---
     // L'index est construit à partir des titres des pages : il reste à jour tout seul.
     // Pour rendre un nouveau projet trouvable, ajoutez sa page ici.
-    const searchPages = ['index.html', 'projet-pointeuse.html', 'confidentialite.html'];
+    const searchPages = ['index.html', 'projet-petites-fees.html', 'projet-pointeuse.html', 'confidentialite.html'];
     const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
     let indexPromise;
     const loadIndex = async () => {
@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
             current = (index + thumbnails.length) % thumbnails.length;
             const thumb = thumbnails[current];
             mainImage.src = $('img', thumb).src;
-            mainImage.alt = `Capture ${current + 1} de l'application Pointeuse LPF`;
+            mainImage.alt = `Capture ${current + 1} de l'application ${gallery.dataset.name}`;
             count.textContent = `${current + 1} / ${thumbnails.length}`;
             thumbnails.forEach(t => {
                 t.classList.toggle('active-thumbnail', t === thumb);
