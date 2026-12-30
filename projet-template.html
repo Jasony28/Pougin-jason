@@ -6,12 +6,13 @@
     <title>Titre du Projet - Jason Pougin</title>
     <meta name="description" content="Description de la page projet.">
     <meta name="author" content="Jason Pougin">
+    <meta name="theme-color" content="#07082b">
     <meta name="robots" content="noindex">
 
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-    <link rel="preload" href="fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Applique le thème avant l'affichage, pour éviter un flash blanc -->
     <script>
@@ -19,7 +20,7 @@
             var root = document.documentElement, saved = null;
             root.classList.add('js');
             try { saved = localStorage.getItem('theme'); } catch (e) {}
-            if (saved === 'dark-mode' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark-mode');
+            if (saved !== 'light-mode') root.classList.add('dark-mode');
         })();
     </script>
     <link rel="stylesheet" href="style.css">
@@ -31,7 +32,7 @@
 
     <nav class="navbar" aria-label="Navigation principale">
         <div class="container">
-            <a href="index.html" class="nav-brand">Jason P.</a>
+            <a href="index.html" class="nav-brand">Jason Pougin</a>
             <ul class="nav-menu" id="nav-menu">
                 <li><a href="index.html#projets">Projets</a></li>
                 <li><a href="index.html#services">Services</a></li>
@@ -106,6 +107,7 @@
     </div>
 
     <footer class="footer">
+        <p class="wordmark" aria-hidden="true">Jason Pougin</p>
         <div class="container">
             <small>&copy; 2025-2026 Jason Pougin. Tous droits réservés.</small>
             <small>Site mis à jour le <time id="last-updated" datetime="2026-12-30">30 décembre 2026</time></small>

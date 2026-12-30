@@ -271,3 +271,6 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
     #print-doc { display: block; }
     .paper { padding: 0; }
 }
+
+/* Fondu entre le site et la démo */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

@@ -6,6 +6,7 @@
     <title>Projet Pointeuse PWA - Jason Pougin</title>
     <meta name="description" content="Étude de cas de la création d'une application web progressive (PWA) pour la gestion du temps de travail, du planning et des chantiers.">
     <meta name="author" content="Jason Pougin">
+    <meta name="theme-color" content="#07082b">
     <link rel="canonical" href="https://www.pouginjason.be/projet-pointeuse.html">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="fr_BE">
@@ -18,7 +19,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-    <link rel="preload" href="fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Applique le thème avant l'affichage, pour éviter un flash blanc -->
     <script>
@@ -26,7 +27,7 @@
             var root = document.documentElement, saved = null;
             root.classList.add('js');
             try { saved = localStorage.getItem('theme'); } catch (e) {}
-            if (saved === 'dark-mode' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark-mode');
+            if (saved !== 'light-mode') root.classList.add('dark-mode');
         })();
     </script>
     <link rel="stylesheet" href="style.css">
@@ -38,7 +39,7 @@
 
     <nav class="navbar" aria-label="Navigation principale">
         <div class="container">
-            <a href="index.html" class="nav-brand">Jason P.</a>
+            <a href="index.html" class="nav-brand">Jason Pougin</a>
             <ul class="nav-menu" id="nav-menu">
                 <li><a href="index.html#projets">Projets</a></li>
                 <li><a href="index.html#services">Services</a></li>
@@ -59,11 +60,10 @@
     <main id="contenu" tabindex="-1">
         <header class="project-header">
             <div class="container">
-                <h1>Application "Pointeuse LPF"</h1>
+                <h1>Application « Pointeuse LPF »</h1>
                 <p>Une application web progressive (PWA) pour la gestion complète du temps de travail et des chantiers.</p>
-                <p class="demo-cta"><a href="demo-pointeuse.html" class="btn btn-primary">Essayer la démo</a></p>
                 <div class="page-tools js-only">
-                    <button type="button" class="btn btn-secondary btn-small" data-copy-link><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7l1.700-1.700"/></svg><span>Copier le lien</span></button>
+                    <button type="button" class="btn btn-secondary btn-small" data-copy-link><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Copier le lien</span></button>
                     <button type="button" class="btn btn-secondary btn-small" data-print><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Imprimer</span></button>
                 </div>
             </div>
@@ -71,12 +71,31 @@
 
         <section class="project-content">
             <div class="container">
+                <div id="demo" class="demo-block">
+                <p class="demo-intro">Une démo de la version 4.22 avec des données fictives : pointez vos heures, remplissez une fiche de contrôle, écrivez à un collègue, puis passez en administration et laissez l'application proposer le planning.</p>
+                <div class="stage" data-stage data-demo="demo-pointeuse.html" data-name="Pointeuse LPF" style="view-transition-name: stage-pointeuse">
+                    <div class="stage-bar">
+                        <span class="stage-name">Pointeuse LPF</span>
+                        <div class="seg" data-stage-views hidden>
+                            <button type="button" data-view="desktop" aria-pressed="true">Ordinateur</button>
+                            <button type="button" data-view="phone" aria-pressed="false">Téléphone</button>
+                        </div>
+                        <a href="demo-pointeuse.html" class="stage-link">Plein écran</a>
+                        <button type="button" class="stage-link" data-stage-stop hidden>Fermer</button>
+                    </div>
+                    <div class="stage-screen">
+                        <img class="stage-desktop" src="Photo/demo-pointeuse.webp" alt="Écran de pointage de l'application Pointeuse LPF" width="1984" height="1152" loading="lazy" decoding="async">
+                        <img class="stage-phone" src="Photo/demo-pointeuse-mobile.webp" alt="" width="585" height="1200" loading="lazy" decoding="async">
+                        <a href="demo-pointeuse.html" class="btn btn-primary stage-play"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Lancer la démo</a>
+                    </div>
+                </div>
+                </div>
                 
                 <div class="project-details-grid">
                     <div class="project-description">
-                        <h2>Le Projet</h2>
+                        <h2>Le projet</h2>
                         <p>
-                            Le projet "Pointeuse LPF" est né du besoin de remplacer un système de suivi manuel par une solution numérique centralisée et fiable. L'objectif était de développer une application complète pour gérer le temps de travail, les chantiers et l'organisation d'une équipe de nettoyage.
+                            Le projet « Pointeuse LPF » est né du besoin de remplacer un système de suivi manuel par une solution numérique centralisée et fiable. L'objectif était de développer une application complète pour gérer le temps de travail, les chantiers et l'organisation d'une équipe de nettoyage.
                         </p>
                         <p>
                             Développée comme une <strong>Progressive Web App (PWA)</strong>, l'application offre une expérience fluide sur mobile et ordinateur, avec des capacités hors ligne. Elle automatise le pointage, centralise les informations des chantiers et simplifie considérablement la gestion administrative.
@@ -99,10 +118,10 @@
                     <aside class="project-meta">
                         <h3>Informations</h3>
                         <ul>
-                            <li><strong>Client:</strong> Projet Interne</li>
-                            <li><strong>Date:</strong> 2025-2026</li>
-                            <li><strong>Version:</strong> 4.22 (décembre 2026)</li>
-                            <li><strong>Technologies:</strong></li>
+                            <li><strong>Client :</strong> Projet interne</li>
+                            <li><strong>Date :</strong> 2025-2026</li>
+                            <li><strong>Version :</strong> 4.22 (décembre 2026)</li>
+                            <li><strong>Technologies :</strong></li>
                             <li class="tech">JavaScript (sans framework)</li>
                             <li class="tech">Firebase (Firestore, Auth)</li>
                             <li class="tech">Tailwind CSS</li>
@@ -114,11 +133,6 @@
                     </aside>
                 </div>
 
-                <div class="demo-box" id="demo">
-                    <h2>Testez l'application</h2>
-                    <p>Une démo de la version 4.22 avec des données fictives : pointez vos heures, remplissez une fiche de contrôle, écrivez à un collègue, puis passez en administration et laissez l'application proposer le planning.</p>
-                    <a href="demo-pointeuse.html" class="btn btn-primary">Essayer la démo</a>
-                </div>
 
                 <div class="project-gallery">
                     <h2>Galerie</h2>
@@ -126,8 +140,9 @@
                     <div class="gallery-container" id="project-gallery" data-name="Pointeuse LPF">
                         <div class="gallery-main-image">
                             <img src="Photo/pointeuse-01.webp" alt="Capture 1 de l'application Pointeuse LPF">
-                            <button class="gallery-btn prev-btn" aria-label="Image précédente">&#10094;</button>
-                            <button class="gallery-btn next-btn" aria-label="Image suivante">&#10095;</button>
+                            <button type="button" class="gallery-zoom js-only" aria-label="Agrandir la capture"></button>
+                            <button type="button" class="gallery-btn prev-btn" aria-label="Image précédente">&#10094;</button>
+                            <button type="button" class="gallery-btn next-btn" aria-label="Image suivante">&#10095;</button>
                         </div>
                         <p class="gallery-count" aria-live="polite">1 / 12</p>
                         <div class="gallery-thumbnails">
@@ -149,6 +164,9 @@
 
             </div>
         </section>
+        <a class="next-project" href="projet-petites-fees.html">
+            <span class="container"><small>Projet suivant</small><strong>Planning Les Petites Fées</strong></span>
+        </a>
     </main>
 
     <div class="floating-actions">
@@ -157,6 +175,7 @@
     </div>
 
     <footer class="footer">
+        <p class="wordmark" aria-hidden="true">Jason Pougin</p>
         <div class="container">
             <small>&copy; 2025-2026 Jason Pougin. Tous droits réservés.</small>
             <small>Site mis à jour le <time id="last-updated" datetime="2026-12-30">30 décembre 2026</time></small>

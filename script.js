@@ -27,12 +27,19 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     setTheme(document.documentElement.classList.contains('dark-mode'));
     themeToggle.addEventListener('click', () => {
-        const dark = !document.documentElement.classList.contains('dark-mode');
-        setTheme(dark);
+        const root = document.documentElement;
+        const dark = !root.classList.contains('dark-mode');
         store.set('localStorage', 'theme', dark ? 'dark-mode' : 'light-mode');
-    });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-        if (!store.get('localStorage', 'theme')) setTheme(e.matches);
+        if (!document.startViewTransition || reduceMotion) { setTheme(dark); return; }
+        // Le nouveau thème s'ouvre en cercle depuis le bouton
+        const box = themeToggle.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+        root.classList.add('theme-wave');
+        const change = document.startViewTransition(() => setTheme(dark));
+        change.ready.then(() => root.animate(
+            { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), innerHeight)}px at ${x}px ${y}px)`] },
+            { duration: 650, easing: 'cubic-bezier(.3, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' }
+        )).catch(() => { /* changement interrompu : le thème est déjà appliqué */ });
+        change.finished.finally(() => root.classList.remove('theme-wave'));
     });
 
     // --- MENU MOBILE ---
@@ -71,13 +78,13 @@ document.addEventListener('DOMContentLoaded', () => {
         $('.nav-brand').focus({ preventScroll: true });
     });
 
-    // Le bouton de contact flottant s'efface quand le formulaire est à l'écran
-    const contactSection = $('#contact');
-    if (contactSection) {
-        new IntersectionObserver(([entry]) => {
-            $('.floating-contact').classList.toggle('is-hidden', entry.isIntersecting);
-        }).observe(contactSection);
-    }
+    // Le bouton de contact flottant s'efface quand un autre bouton de contact ou le formulaire est à l'écran
+    const onScreen = new Set();
+    const contactObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => onScreen[entry.isIntersecting ? 'add' : 'delete'](entry.target));
+        $('.floating-contact').classList.toggle('is-hidden', onScreen.size > 0);
+    });
+    $$('.hero, .studio-actions, #contact').forEach(el => contactObserver.observe(el));
 
     // --- ANIMATIONS D'APPARITION ---
     const revealObserver = new IntersectionObserver(entries => {
@@ -88,7 +95,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }, { threshold: 0.1 });
-    $$('.project-card, .service-card, .about-container, .skills-grid').forEach(el => revealObserver.observe(el));
+    $$('main h2, .section-intro, .project-head, .kinds, .studio-view, .about-lead, .about-text, .faq-list, .contact-main, .project-meta, .gallery-container').forEach(el => {
+        el.classList.add('reveal');
+        revealObserver.observe(el);
+    });
 
     // Effet de chargement sur les images qui ne sont pas encore arrivées
     $$('main img').forEach(img => {
@@ -101,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- LIEN ACTIF DANS LA NAVIGATION ---
     const navLinks = $$('.nav-menu a');
-    const linkedSections = $$('main section[id]');
+    const linkedSections = $$('.hero[id], main section[id]');
     if (linkedSections.length) {
         const sectionObserver = new IntersectionObserver(entries => {
             entries.forEach(entry => {
@@ -138,6 +148,38 @@ document.addEventListener('DOMContentLoaded', () => {
         copy($('link[rel="canonical"]')?.href || location.href, 'Lien copié');
     }));
     $$('[data-print]').forEach(btn => btn.addEventListener('click', () => print()));
+
+    // --- DÉMOS DANS LA PAGE ---
+    // La démo n'est chargée qu'au clic. Sur petit écran, le lien ouvre la démo en plein écran.
+    $$('[data-stage]').forEach(stage => {
+        const screen = $('.stage-screen', stage), play = $('.stage-play', stage), stop = $('[data-stage-stop]', stage), views = $('[data-stage-views]', stage);
+        const close = () => {
+            $('iframe', stage)?.remove();
+            $('.stage-load', stage)?.remove();
+            stage.classList.remove('is-live');
+            stop.hidden = views.hidden = true;
+        };
+        play.addEventListener('click', e => {
+            if (innerWidth < 800 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            e.preventDefault();
+            const frame = document.createElement('iframe'), loading = document.createElement('div');
+            frame.title = `Démo ${stage.dataset.name}`;
+            frame.src = stage.dataset.demo;
+            loading.className = 'stage-load';
+            frame.addEventListener('load', () => { loading.remove(); frame.focus(); }, { once: true });
+            screen.append(frame, loading);
+            stage.classList.add('is-live');
+            stop.hidden = views.hidden = false;
+            stage.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+        stop.addEventListener('click', () => { close(); play.focus({ preventScroll: true }); });
+        views.addEventListener('click', e => {
+            const { view } = e.target.dataset;
+            if (!view) return;
+            stage.dataset.mode = view;
+            $$('button', views).forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.view === view));
+        });
+    });
 
     // --- FENÊTRE DE CONFIRMATION ---
     const askConfirm = (title, text, action) => new Promise(resolve => {
@@ -228,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 .map(el => {
                     const anchor = el.id || el.closest('section[id], div[id]')?.id;
                     const next = el.nextElementSibling;
-                    const text = next && next.matches('p, ul, .skills-grid, .section-intro') ? next.textContent.replace(/\s+/g, ' ').trim() : '';
+                    const text = next && next.matches('p, ul') ? next.textContent.replace(/\s+/g, ' ').trim() : '';
                     return { title: el.textContent.trim(), text, pageName, url: siteRoot + page + (anchor ? `#${anchor}` : '') };
                 });
         }));
@@ -328,7 +370,10 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         [email, message].forEach(field => {
             field.addEventListener('blur', () => { if (field.value) check(field); });
-            field.addEventListener('input', () => { if (field.getAttribute('aria-invalid') === 'true') check(field); });
+            field.addEventListener('input', () => {
+                window.Scene?.ripple(); // la matière réagit à chaque lettre
+                if (field.getAttribute('aria-invalid') === 'true') check(field);
+            });
         });
 
         let sending = false;
@@ -351,6 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 form.hidden = true;
                 successBox.hidden = false;
                 successBox.focus();
+                window.Scene?.celebrate();
             } catch {
                 $('p', errorBox).textContent = "Votre message n'a pas pu être envoyé. Vérifiez votre connexion et réessayez. Votre texte est conservé.";
                 errorBox.hidden = false;
@@ -362,11 +408,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         $('#copy-message').addEventListener('click', () => copy(message.value, 'Message copié'));
-        $('#form-again').addEventListener('click', () => {
-            successBox.hidden = true;
-            form.hidden = false;
-            email.focus();
-        });
+        const showForm = () => { successBox.hidden = true; form.hidden = false; };
+        $('#form-again').addEventListener('click', () => { showForm(); email.focus(); });
+        // Utilisé par le studio (studio.js)
+        window.Site = { copy, toast: showToast, showForm };
         $('#form-clear').addEventListener('click', async () => {
             if (!email.value && !message.value) return;
             if (!await askConfirm('Effacer le formulaire ?', 'Votre email et votre message seront perdus.', 'Effacer')) return;
@@ -379,7 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
             email.focus();
         });
         // Le navigateur demande confirmation avant de quitter avec un message non envoyé
-        addEventListener('beforeunload', e => { if (message.value.trim()) e.preventDefault(); });
+        addEventListener('beforeunload', e => { if (message.value.trim() && message.value !== message.dataset.auto) e.preventDefault(); });
     }
 
     // --- DATE DE MISE À JOUR ---
@@ -416,5 +461,30 @@ document.addEventListener('DOMContentLoaded', () => {
         $('.next-btn', gallery).addEventListener('click', () => showImage(current + 1));
         $('.prev-btn', gallery).addEventListener('click', () => showImage(current - 1));
         showImage(0);
+
+        // Agrandir la capture, avec les flèches du clavier pour passer à la suivante
+        const lightbox = document.createElement('dialog');
+        lightbox.className = 'lightbox';
+        lightbox.setAttribute('aria-label', 'Capture agrandie');
+        lightbox.innerHTML = `
+            <img alt="">
+            <button type="button" class="btn btn-small lightbox-close">Fermer</button>
+            <button type="button" class="gallery-btn prev-btn" aria-label="Image précédente">&#10094;</button>
+            <button type="button" class="gallery-btn next-btn" aria-label="Image suivante">&#10095;</button>`;
+        document.body.append(lightbox);
+        const move = step => {
+            showImage(current + step);
+            $('img', lightbox).src = mainImage.src;
+            $('img', lightbox).alt = mainImage.alt;
+        };
+        $('.gallery-zoom', gallery).addEventListener('click', () => { move(0); lightbox.showModal(); });
+        $('.lightbox-close', lightbox).addEventListener('click', () => lightbox.close());
+        $('.next-btn', lightbox).addEventListener('click', () => move(1));
+        $('.prev-btn', lightbox).addEventListener('click', () => move(-1));
+        lightbox.addEventListener('click', e => { if (e.target.matches('img')) lightbox.close(); });
+        lightbox.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight') move(1);
+            if (e.key === 'ArrowLeft') move(-1);
+        });
     }
 });

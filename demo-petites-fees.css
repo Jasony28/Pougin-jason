@@ -125,3 +125,6 @@ dialog h2 { margin-bottom: 0.8rem; }
     .cell .event { height: 9px; padding: 0; font-size: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Fondu entre le site et la démo */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
