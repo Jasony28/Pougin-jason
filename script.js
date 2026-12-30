@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- RECHERCHE SUR LE SITE ---
     // L'index est construit à partir des titres des pages : il reste à jour tout seul.
     // Pour rendre un nouveau projet trouvable, ajoutez sa page ici.
-    const searchPages = ['index.html', 'projet-jpclean.html', 'projet-pointeuse.html', 'confidentialite.html'];
+    const searchPages = ['index.html', 'projet-pointeuse.html', 'confidentialite.html'];
     const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
     let indexPromise;
     const loadIndex = async () => {

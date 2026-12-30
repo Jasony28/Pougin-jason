@@ -391,6 +391,9 @@ html:not(.js) .js-only { display: none; }
 }
 
 
+/* Un projet seul reste centré, à une taille raisonnable */
+.project-card:only-child { width: 100%; max-width: 560px; justify-self: center; }
+
 /* --- Section Compétences --- */
 .skills-grid { 
     display: flex; 
