@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="nuit">
+<html lang="fr" data-theme="indigo" data-mode="clair">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Démo Pointeuse LPF - Jason Pougin</title>
-    <meta name="description" content="Testez une démo de l'application Pointeuse LPF avec des données fictives : pointage, planning, congés, chantiers et facturation.">
+    <meta name="description" content="Testez une démo de l'application Pointeuse LPF avec des données fictives : pointage, planning automatique, fiches de contrôle, messagerie, tournée et rapports.">
     <link rel="canonical" href="https://www.pouginjason.be/demo-pointeuse.html">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="stylesheet" href="demo-pointeuse.css">
+    <script src="demo-pointeuse-data.js" defer></script>
     <script src="demo-pointeuse.js" defer></script>
 </head>
 <body>
@@ -18,15 +19,23 @@
             <a href="projet-pointeuse.html">Retour au projet</a>
         </span>
     </div>
-    <header class="top">
-        <div class="wrap top-row">
-            <span class="brand">Pointeuse Lpf</span>
-            <button type="button" class="btn small" id="switch-view" data-act="switch"></button>
-            <button type="button" class="burger" id="burger" data-act="menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <div class="shell">
+        <aside class="side" id="side" aria-label="Menu de l'application">
+            <p class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Pointeuse LPF</p>
+            <div class="switch" id="switch" role="group" aria-label="Espace de travail">
+                <button type="button" data-act="switch" data-v="employe" aria-pressed="true">Employé</button>
+                <button type="button" data-act="switch" data-v="admin" aria-pressed="false">Administration</button>
+            </div>
+            <nav id="menu" aria-label="Pages"></nav>
+            <p class="who" id="who"></p>
+        </aside>
+        <div class="backdrop"></div>
+        <div class="main">
+            <header class="top" id="page-name" aria-hidden="true"></header>
+            <main id="app" tabindex="-1"><noscript>Cette démo a besoin de JavaScript.</noscript></main>
         </div>
-        <nav id="menu" class="wrap" aria-label="Menu de l'application" hidden></nav>
-    </header>
-    <main class="wrap" id="app" tabindex="-1"><noscript>Cette démo a besoin de JavaScript.</noscript></main>
+    </div>
+    <nav class="tabbar" id="tabs" aria-label="Navigation rapide"></nav>
     <div id="toast" role="status"></div>
     <section id="print-doc" aria-hidden="true"></section>
 </body>

@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Projet Pointeuse PWA - Jason Pougin</title>
-    <meta name="description" content="Étude de cas de la création d'une application web progressive (PWA) pour la gestion du temps, de la planification et de la facturation.">
+    <meta name="description" content="Étude de cas de la création d'une application web progressive (PWA) pour la gestion du temps de travail, du planning et des chantiers.">
     <meta name="author" content="Jason Pougin">
     <link rel="canonical" href="https://www.pouginjason.be/projet-pointeuse.html">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="fr_BE">
     <meta property="og:title" content="Projet Pointeuse PWA - Jason Pougin">
-    <meta property="og:description" content="Étude de cas de la création d'une application web progressive (PWA) pour la gestion du temps, de la planification et de la facturation.">
+    <meta property="og:description" content="Étude de cas de la création d'une application web progressive (PWA) pour la gestion du temps de travail, du planning et des chantiers.">
     <meta property="og:image" content="https://www.pouginjason.be/Photo/og-image.png">
     <meta property="og:url" content="https://www.pouginjason.be/projet-pointeuse.html">
     <meta name="twitter:card" content="summary_large_image">
@@ -76,7 +76,7 @@
                     <div class="project-description">
                         <h2>Le Projet</h2>
                         <p>
-                            Le projet "Pointeuse LPF" est né du besoin de remplacer un système de suivi manuel par une solution numérique centralisée et fiable. L'objectif était de développer une application complète pour gérer le temps de travail, la planification des chantiers et la facturation pour une équipe d'employés.
+                            Le projet "Pointeuse LPF" est né du besoin de remplacer un système de suivi manuel par une solution numérique centralisée et fiable. L'objectif était de développer une application complète pour gérer le temps de travail, les chantiers et l'organisation d'une équipe de nettoyage.
                         </p>
                         <p>
                             Développée comme une <strong>Progressive Web App (PWA)</strong>, l'application offre une expérience fluide sur mobile et ordinateur, avec des capacités hors ligne. Elle automatise le pointage, centralise les informations des chantiers et simplifie considérablement la gestion administrative.
@@ -84,25 +84,31 @@
 
                         <h3 id="fonctionnalites">Fonctionnalités clés</h3>
                         <ul>
-                            <li><strong>Double Interface :</strong> Des vues distinctes et sécurisées pour les <strong>Employés</strong> (pointage, planning) et les <strong>Administrateurs</strong> (gestion totale, facturation).</li>
-                            <li><strong>Système de Pointage en Direct :</strong> Un tracker en temps réel avec chronomètre, fonctions de pause/reprise et sélection des chantiers.</li>
-                            <li><strong>Module de Planification Avancé :</strong> Interface visuelle de type "drag-and-drop" pour assigner les équipes aux chantiers.</li>
-                            <li><strong>Gestion Centralisée :</strong> Modules dédiés pour la gestion des chantiers, des équipes, des contrats et des tarifs.</li>
-                            <li><strong>Génération Automatique de Factures :</strong> Outil de création de factures et de rapports PDF basé sur les heures pointées et les taux de facturation.</li>
-                            <li><strong>Personnalisation et UX :</strong> Système de thèmes pour customiser l'interface et mode "confidentiel" pour l'admin.</li>
+                            <li><strong>Pointage en direct :</strong> chronomètre, pause et reprise, kilomètres calculés automatiquement, utilisable sans réseau.</li>
+                            <li><strong>Notification et widget Android :</strong> mettre en pause ou terminer son pointage sans ouvrir l'application.</li>
+                            <li><strong>Fiches de contrôle :</strong> six modèles selon le lieu, remplis à tour de rôle avant de quitter le chantier, avec photos et PDF.</li>
+                            <li><strong>Planning automatique :</strong> l'application propose les équipes de la semaine selon les contrats, les congés, les compétences et les affinités. Le glisser-déposer reste possible.</li>
+                            <li><strong>Ma tournée :</strong> l'ordre idéal des chantiers de la journée, avec les heures et les kilomètres.</li>
+                            <li><strong>Messagerie :</strong> discussions privées et groupes, réponses, réactions et mentions.</li>
+                            <li><strong>Retours clients :</strong> le message d'un client est transmis à la personne concernée, qui peut donner sa version.</li>
+                            <li><strong>Statistiques et rétrospective :</strong> solde d'heures, profil de travail et année complète racontée en story.</li>
+                            <li><strong>Administration :</strong> tableau de bord, pointages en direct, heures par chantier, écarts d'heures, trajets, carburant et exports PDF ou Excel.</li>
+                            <li><strong>Thèmes :</strong> couleurs au choix, mode clair ou sombre et ambiances animées.</li>
                         </ul>
                     </div>
                     <aside class="project-meta">
                         <h3>Informations</h3>
                         <ul>
                             <li><strong>Client:</strong> Projet Interne</li>
-                            <li><strong>Date:</strong> 2025</li>
+                            <li><strong>Date:</strong> 2025-2026</li>
+                            <li><strong>Version:</strong> 4.22 (décembre 2026)</li>
                             <li><strong>Technologies:</strong></li>
                             <li class="tech">JavaScript (sans framework)</li>
                             <li class="tech">Firebase (Firestore, Auth)</li>
                             <li class="tech">Tailwind CSS</li>
                             <li class="tech">PWA (Service Workers)</li>
-                            <li class="tech">jspdf, Chart.js, Flowbite</li>
+                            <li class="tech">Application Android (Capacitor)</li>
+                            <li class="tech">jsPDF, pdf-lib, Chart.js</li>
                         </ul>
                         <p><strong>Application réelle non publique.</strong></p>
                     </aside>
@@ -110,34 +116,33 @@
 
                 <div class="demo-box" id="demo">
                     <h2>Testez l'application</h2>
-                    <p>Une démo avec des données fictives : pointez vos heures, demandez un congé, puis passez en vue admin pour planifier l'équipe et générer une facture.</p>
+                    <p>Une démo de la version 4.22 avec des données fictives : pointez vos heures, remplissez une fiche de contrôle, écrivez à un collègue, puis passez en administration et laissez l'application proposer le planning.</p>
                     <a href="demo-pointeuse.html" class="btn btn-primary">Essayer la démo</a>
                 </div>
 
                 <div class="project-gallery">
                     <h2>Galerie</h2>
+                    <p>Captures de la démo, avec des données fictives.</p>
                     <div class="gallery-container" id="project-gallery" data-name="Pointeuse LPF">
                         <div class="gallery-main-image">
-                            <img src="Photo/pointeuse-01.png" alt="Capture 1 de l'application Pointeuse LPF">
+                            <img src="Photo/pointeuse-01.webp" alt="Capture 1 de l'application Pointeuse LPF">
                             <button class="gallery-btn prev-btn" aria-label="Image précédente">&#10094;</button>
                             <button class="gallery-btn next-btn" aria-label="Image suivante">&#10095;</button>
                         </div>
-                        <p class="gallery-count" aria-live="polite">1 / 14</p>
+                        <p class="gallery-count" aria-live="polite">1 / 12</p>
                         <div class="gallery-thumbnails">
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 1"><img src="Photo/pointeuse-01.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 2"><img src="Photo/pointeuse-02.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 3"><img src="Photo/pointeuse-03.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 4"><img src="Photo/pointeuse-04.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 5"><img src="Photo/pointeuse-05.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 6"><img src="Photo/pointeuse-06.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 7"><img src="Photo/pointeuse-07.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 8"><img src="Photo/pointeuse-08.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 9"><img src="Photo/pointeuse-09.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 10"><img src="Photo/pointeuse-10.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 11"><img src="Photo/pointeuse-11.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 12"><img src="Photo/pointeuse-12.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 13"><img src="Photo/pointeuse-13.png" alt="" loading="lazy" decoding="async"></button>
-                            <button type="button" class="thumbnail" aria-label="Afficher la capture 14"><img src="Photo/pointeuse-14.png" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 1"><img src="Photo/pointeuse-01.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 2"><img src="Photo/pointeuse-02.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 3"><img src="Photo/pointeuse-03.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 4"><img src="Photo/pointeuse-04.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 5"><img src="Photo/pointeuse-05.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 6"><img src="Photo/pointeuse-06.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 7"><img src="Photo/pointeuse-07.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 8"><img src="Photo/pointeuse-08.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 9"><img src="Photo/pointeuse-09.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 10"><img src="Photo/pointeuse-10.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 11"><img src="Photo/pointeuse-11.webp" alt="" loading="lazy" decoding="async"></button>
+                            <button type="button" class="thumbnail" aria-label="Afficher la capture 12"><img src="Photo/pointeuse-12.webp" alt="" loading="lazy" decoding="async"></button>
                         </div>
                     </div>
                 </div>
