@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
     <script src="studio.js" defer></script>
+    <script src="grains.js" defer></script>
     <script src="scene.js" defer></script>
     <!-- Fiche d'identité du site, lue par les moteurs de recherche -->
     <script type="application/ld+json">
@@ -131,10 +132,29 @@
                 <div class="portal-disc"></div>
                 <img src="Photo/jason-pougin.webp" alt="Portrait de Jason Pougin" width="1000" height="1000" fetchpriority="high">
             </div>
+            <a href="#methode" class="scroll-cue">Découvrir ma méthode <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
         </div>
     </header>
 
     <main id="contenu" tabindex="-1">
+        <section id="methode" class="film" data-film>
+            <div class="film-stage">
+                <div class="container film-container">
+                    <div class="film-text">
+                        <h2>De votre idée à votre site en ligne</h2>
+                        <ol class="acts">
+                            <li class="act"><h3>Tout part de votre idée.</h3><p>Même floue, elle suffit pour commencer. Vous me parlez de votre activité, je vous pose les bonnes questions.</p></li>
+                            <li class="act"><h3>Je la dessine.</h3><p>Une maquette vous montre le résultat avant le code. Vous donnez votre avis, j'ajuste.</p></li>
+                            <li class="act"><h3>Je la construis.</h3><p>Site ou application, sur ordinateur comme sur téléphone. Vous pouvez tout essayer avant la mise en ligne.</p></li>
+                            <li class="act"><h3>Elle est en ligne.</h3><p>Vos clients la trouvent et l'utilisent, où qu'ils soient.</p></li>
+                        </ol>
+                    </div>
+                    <div class="film-view" aria-hidden="true"></div>
+                    <div class="film-run" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                </div>
+            </div>
+        </section>
+
         <section id="projets" class="projects">
             <div class="container">
                 <h2>Deux applications que vous pouvez tester ici</h2>
@@ -248,7 +268,7 @@
 
         <section id="competences" class="skills">
             <div class="container with-spot spot-left">
-                <div class="spot" data-spot="knot"></div>
+                <div class="spot" data-grains="outils"></div>
                 <div>
                     <h2>Mes outils de prédilection</h2>
                     <ul class="skills-list"><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>React</li><li>Node.js</li><li>Figma</li><li>SEO</li><li>Accessibilité web</li></ul>

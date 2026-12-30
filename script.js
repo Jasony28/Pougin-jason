@@ -84,9 +84,24 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => onScreen[entry.isIntersecting ? 'add' : 'delete'](entry.target));
         $('.floating-contact').classList.toggle('is-hidden', onScreen.size > 0);
     });
-    $$('.hero, .studio-actions, #contact').forEach(el => contactObserver.observe(el));
+    $$('.hero, .film-stage, .studio-actions, #contact').forEach(el => contactObserver.observe(el));
 
     // --- ANIMATIONS D'APPARITION ---
+    // Découpe un titre en mots, pour les faire monter l'un après l'autre
+    const split = el => {
+        const words = el.textContent.trim().split(/\s+/);
+        el.replaceChildren(...words.flatMap((word, i) => {
+            const mask = document.createElement('span'), inner = document.createElement('span');
+            mask.className = 'w';
+            inner.style.setProperty('--i', i);
+            inner.textContent = word;
+            mask.append(inner);
+            return i ? [' ', mask] : [mask];
+        }));
+        el.classList.add('split');
+    };
+    if (!reduceMotion) $$('.hero h1, main h2, .act h3').filter(el => !el.children.length).forEach(split);
+
     const revealObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -99,6 +114,44 @@ document.addEventListener('DOMContentLoaded', () => {
         el.classList.add('reveal');
         revealObserver.observe(el);
     });
+
+    // --- EFFETS SOUS LE POINTEUR ---
+    const wordmark = $('.wordmark');
+    if (wordmark && !reduceMotion) {
+        const letters = [...wordmark.textContent].map((char, i) => {
+            const letter = document.createElement('span');
+            letter.style.setProperty('--i', i);
+            letter.textContent = char === ' ' ? '\u00a0' : char;
+            return letter;
+        });
+        wordmark.replaceChildren(...letters);
+        revealObserver.observe(wordmark);
+        // La lettre sous le pointeur devient la plus épaisse, ses voisines la suivent
+        wordmark.addEventListener('pointermove', e => {
+            const reach = wordmark.clientWidth * .14, boxes = letters.map(letter => letter.getBoundingClientRect());
+            wordmark.classList.add('is-touched');
+            letters.forEach((letter, i) => { letter.style.fontWeight = Math.round(260 + 640 * Math.exp(-(((e.clientX - boxes[i].left - boxes[i].width / 2) / reach) ** 2))); });
+        });
+        wordmark.addEventListener('pointerleave', () => letters.forEach(letter => { letter.style.fontWeight = ''; }));
+    }
+    if (!reduceMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const follow = (el, x, y, move) => {
+            el.addEventListener('pointermove', e => {
+                const box = el.getBoundingClientRect();
+                move(x, (e.clientX - box.left) / box.width - .5, box.width);
+                move(y, (e.clientY - box.top) / box.height - .5, box.height);
+            });
+            el.addEventListener('pointerleave', () => { el.style.removeProperty(x); el.style.removeProperty(y); });
+        };
+        // Les boutons importants sont légèrement attirés par le pointeur
+        $$('.hero-actions .btn, .stage-play, .studio-actions .btn-primary, .contact-form [type="submit"], .floating-contact').forEach(btn => {
+            follow(btn, '--mx', '--my', (name, ratio, size) => btn.style.setProperty(name, `${(ratio * Math.min(size, 90) * .3).toFixed(1)}px`));
+        });
+        // Les captures des projets bougent en profondeur
+        $$('.stage').forEach(stage => {
+            follow(stage, '--px', '--py', (name, ratio) => { if (!stage.classList.contains('is-live')) stage.style.setProperty(name, ratio.toFixed(3)); });
+        });
+    }
 
     // Effet de chargement sur les images qui ne sont pas encore arrivées
     $$('main img').forEach(img => {
@@ -265,13 +318,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok) throw new Error(page);
             const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
             const pageName = page === 'index.html' ? 'Accueil' : $('h1', doc).textContent;
+            // L'accueil a deux adresses (« / » et « /index.html ») : on garde celle où l'on est, pour y défiler sans recharger la page
+            const address = siteRoot + (page === 'index.html' && location.pathname.endsWith('/') ? '' : page);
             return $$('main h1, main h2, main h3, main summary', doc)
                 .filter(el => !el.closest('[hidden]'))
                 .map(el => {
                     const anchor = el.id || el.closest('section[id], div[id]')?.id;
                     const next = el.nextElementSibling;
                     const text = next && next.matches('p, ul') ? next.textContent.replace(/\s+/g, ' ').trim() : '';
-                    return { title: el.textContent.trim(), text, pageName, url: siteRoot + page + (anchor ? `#${anchor}` : '') };
+                    return { title: el.textContent.trim(), text, pageName, url: address + (anchor ? `#${anchor}` : '') };
                 });
         }));
         const entries = results.filter(r => r.status === 'fulfilled').flatMap(r => r.value);

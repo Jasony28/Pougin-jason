@@ -1,6 +1,7 @@
 // Matière liquide en 3D, dessinée par la carte graphique (WebGL 2, sans bibliothèque).
 // Dans l'accueil, elle forme un anneau autour du portrait. En défilant, on passe à travers,
 // puis elle réapparaît sur les éléments [data-spot] en changeant de forme.
+// Les grains de lumière (grains.js) se dessinent sur la même surface.
 // Sans WebGL, un simple anneau dessiné en CSS reste affiché.
 (() => {
     const root = document.documentElement;
@@ -93,7 +94,8 @@
     precision highp float;
     in float vA; uniform vec4 uTint; out vec4 o; void main(){ o=vec4(uTint.rgb,1.)*uTint.a*vA; }`;
 
-    const program = (vs, fs) => {
+    // Tous les programmes se compilent en même temps : on lance d'abord program(), on attend le résultat ensuite, dans check()
+    const program = (vs, fs, slots = ['aUV', 'aStar'], feedback) => {
         const p = gl.createProgram();
         for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
             const s = gl.createShader(type);
@@ -101,24 +103,34 @@
             gl.compileShader(s);
             gl.attachShader(p, s);
         }
-        gl.bindAttribLocation(p, 0, 'aUV');
-        gl.bindAttribLocation(p, 0, 'aStar');
+        slots.forEach((name, i) => gl.bindAttribLocation(p, slots.length > 2 ? i : 0, name));
+        if (feedback) gl.transformFeedbackVaryings(p, feedback, gl.SEPARATE_ATTRIBS);
         gl.linkProgram(p);
+        return { p, u: {} };
+    };
+    const check = ({ p, u }) => {
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
             const logs = gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s)).join('\n');
             throw new Error(`Scène 3D : ${gl.getProgramInfoLog(p)} ${logs}`);
         }
-        const u = {};
         for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
             const { name } = gl.getActiveUniform(p, i);
             u[name] = gl.getUniformLocation(p, name);
         }
-        return { p, u };
     };
-    let body, star;
+    const body = program(BODY_VS, BODY_FS), star = program(STAR_VS, STAR_FS);
+    let grains = null;
     try {
-        body = program(BODY_VS, BODY_FS);
-        star = program(STAR_VS, STAR_FS);
+        grains = window.Grains?.(gl, program, () => once()) || null;
+        grains?.programs.forEach(check);
+        grains?.begin();
+    } catch (error) {
+        console.warn(error.message);
+        grains = null;
+    }
+    if (!grains) root.classList.add('no-grains');
+    try {
+        [body, star].forEach(check);
     } catch (error) {
         console.warn(error.message);
         root.classList.add('no-gl');
@@ -165,7 +177,8 @@
     const GREEN = rgb('#1fee55'), FORMS = { ring: [1, 0, 0], drop: [0, 1, 0], knot: [0, 0, 1] };
     const me = { x: 0, y: 0, r: 0, tx: 0, ty: 0, mix: [1, 0, 0], color: [...GREEN], ready: false };
     let tint = null, pointer = null, poke = 0, pokeDir = [0, 0, 1], spin = 0, turn = 0, birth = still.matches ? 1 : 0, inPortal = true;
-    let time = 0, travel = 0, speed = 0, W = 0, H = 0, quality = 1, last = 0, lastScroll = scrollY, running = false, slow = 0, frames = 0, drawn = true;
+    let time = 0, travel = 0, speed = 0, W = 0, H = 0, quality = 1, last = 0, lastScroll = scrollY, crossing = 0, running = false, frames = 0, drawn = true;
+    let elapsed = 0, counted = -40, tries = 0, first = 0, capped = false;
     const ease = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -194,15 +207,34 @@
         return [cy, 0, -sy, sy * sx, cx, cy * sx, sy * cx, -sx, cy * cx];
     };
 
-    const draw = dt => {
+    // La matière liquide, puis les grains de lumière par-dessus (dt = pas de calcul, borné ; lapse = temps vraiment écoulé)
+    const draw = (dt, lapse = dt) => {
+        const scroll = scrollY - lastScroll, liquid = drawLiquid(dt);
+        let lights = false;
+        try {
+            lights = grains?.draw({ dt, lapse, time, W, H, scroll, pointer, dark: root.classList.contains('dark-mode') ? 1 : 0, through: crossing, still: still.matches, ring: me.r });
+        } catch (error) {                                                  // en cas de souci, le reste de la scène continue sans les grains
+            console.warn(error.message);
+            grains = null;
+            gl.disable(gl.RASTERIZER_DISCARD); gl.depthMask(true); gl.bindVertexArray(null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+            root.classList.remove('grains');
+            root.classList.add('no-grains');
+        }
+        return Boolean(liquid || lights);
+    };
+
+    const drawLiquid = dt => {
         const scroll = scrollY - lastScroll;
         lastScroll = scrollY;
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         let form = FORMS.ring, alpha = 1, wanted = GREEN, tilt = 0, tube = .12;
 
         // Traversée de l'anneau : il grandit jusqu'à dépasser les bords de l'écran
         const p = portal?.getBoundingClientRect();
         const from = light ? H * .1 : 0, length = H * .56;
         const through = p && !still.matches ? clamp((scrollY - from) / length, 0, 1) : 0;
+        crossing = through;
         const wasPortal = inPortal;
         inPortal = Boolean(p) && (still.matches ? p.bottom > 0 : scrollY < from + length);
         if (inPortal) {
@@ -241,8 +273,6 @@
         travel += dt * .006 + scroll * .00009;
 
         const dark = root.classList.contains('dark-mode') ? 1 : 0;
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -285,16 +315,23 @@
     };
 
     /* ---------- Boucle ---------- */
+    const adapt = pace => {
+        if (pace < .024 || capped) return;
+        if (tries === 2 && pace > first * .85) { capped = true; quality = 1; }   // c'est l'appareil qui limite la cadence (économie d'énergie) : inutile d'abîmer l'image
+        else if (quality > .5) { if (!tries++) first = pace; quality = Math.max(.5, quality * .8); }
+        else return;
+        grains?.density(quality * quality);
+        resize();
+    };
     const frame = now => {
         if (!running) return;
         const raw = last ? (now - last) / 1000 : 1 / 60, dt = Math.min(raw, .05);
         last = now;
         time += dt;
         // Rien à l'écran et page immobile : une image sur trois suffit, pour ménager la batterie
-        if (drawn || scrollY !== lastScroll || Math.abs(speed) > .02 || frames++ % 3 === 0) drawn = draw(dt);
+        if (drawn || scrollY !== lastScroll || Math.abs(speed) > .02 || frames++ % 3 === 0) drawn = draw(dt, Math.min(raw, .5));
         // Appareil trop lent : on baisse la finesse de l'image plutôt que la fluidité
-        if (raw < .5) slow = slow * .95 + raw * .05;
-        if (slow > .024 && quality > .5) { quality = Math.max(.5, quality * .8); slow = 0; resize(); }
+        if (raw < .5 && ++counted > 0) { elapsed += raw; if (counted === 45) { adapt(elapsed / 45); elapsed = counted = 0; } }
         requestAnimationFrame(frame);
     };
     const once = () => { if (still.matches) requestAnimationFrame(() => draw(1)); };
@@ -310,9 +347,10 @@
         pokeDir = v;
         poke = 1;
     };
-    addEventListener('pointermove', e => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    addEventListener('pointermove', e => { pointer = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse' }; }, { passive: true });
     root.addEventListener('pointerleave', () => { pointer = null; });
     [portal, ...spots].forEach(el => el?.addEventListener('click', e => touch(e.clientX, e.clientY)));
+    portal?.addEventListener('click', e => grains?.shatter(e.clientX, e.clientY));
     document.addEventListener('visibilitychange', play);
     still.addEventListener('change', () => { birth = 1; play(); });
     addEventListener('scroll', once, { passive: true });
@@ -323,7 +361,7 @@
     window.Scene = {
         color(hex) { tint = rgb(hex); once(); },
         ripple() { touch(me.x + (Math.random() - .5) * me.r, me.y + (Math.random() - .5) * me.r); },
-        celebrate() { this.ripple(); spin = Math.PI * 2; }
+        celebrate() { this.ripple(); spin = Math.PI * 2; if (!still.matches) grains?.celebrate(clamp(me.x, 0, W), clamp(me.y, 0, H), clamp(me.r, 60, H / 3)); }
     };
 
     document.body.prepend(canvas);

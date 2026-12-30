@@ -46,7 +46,9 @@ html.dark-mode {
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
-html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 100px; }
+html { background: var(--bg); scroll-behavior: smooth; }
+/* Place laissée à la barre du haut quand la page défile toute seule jusqu'à un élément (pas pour la barre elle-même : au clavier, la page remonterait) */
+main, :is(main, footer) :is([id], a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-top: 100px; }
 body { color: var(--ink); font: 400 17px/1.6 var(--text); overflow-x: clip; }
 .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 max(20px, 3.5vw); }
 img { max-width: 100%; height: auto; display: block; }
@@ -80,8 +82,9 @@ section { padding: clamp(5rem, 13vh, 9rem) 0; }
     display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 52px; padding: .7rem 1.6rem;
     border: 1.5px solid transparent; border-radius: 99px; background: none; color: inherit; cursor: pointer;
     font: 600 1.02rem/1.25 var(--text); text-decoration: none; text-align: center;
-    transition: transform .35s var(--out), background-color var(--fast), color var(--fast), border-color var(--fast);
+    transition: transform .35s var(--out), background-color var(--fast), color var(--fast), border-color var(--fast), translate .4s var(--out);
 }
+.btn { translate: var(--mx, 0px) var(--my, 0px); }                    /* aimant : voir script.js */
 .btn:hover { transform: translateY(-3px); }
 .btn:active { transform: scale(.97); }
 .btn-primary { background: var(--accent); color: var(--on-accent); }
@@ -123,6 +126,10 @@ section { padding: clamp(5rem, 13vh, 9rem) 0; }
 .hero-greeting { font-weight: 600; font-size: 1.15rem; color: var(--link); margin-bottom: 1rem; }
 .hero .lead { margin-top: 1.5rem; max-width: 48ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.2rem; }
+.scroll-cue { display: none; color: var(--muted); font-weight: 600; text-decoration: none; padding: .6rem 1rem; align-items: center; gap: .5rem; }
+.scroll-cue:hover { color: var(--ink); }
+.scroll-cue .icon { width: 20px; height: 20px; animation: nudge 1.1s ease-in-out infinite alternate; }
+@keyframes nudge { from { transform: translateY(-2px); } to { transform: translateY(4px); } }
 .js .hero-text > * { animation: rise .9s var(--out) both; }
 .js .hero-text > :nth-child(2) { animation-delay: .08s; }
 .js .hero-text > :nth-child(3) { animation-delay: .16s; }
@@ -137,8 +144,27 @@ html.no-gl .portal-disc, html:not(.js) .portal-disc { box-shadow: 0 0 0 clamp(14
 .js .portal { animation: portal-in 1s var(--out) both; }
 @keyframes portal-in { from { opacity: 0; transform: scale(.8); } }
 
+/* La photo cède la place aux grains de lumière (grains.js) au défilement, au clic et sous le pointeur */
+.js .portal img { animation: late .3s linear 2.5s both; }
+@keyframes late { from { opacity: 0; } }
+html.no-gl .portal img, html.no-grains .portal img, html.grains .portal img { animation: none; }
+html.grains .portal-disc { display: none; }
+html.grains .portal img {
+    --cut: radial-gradient(circle var(--hole, 0px) at var(--hx, 50%) var(--hy, 50%), transparent 45%, #000 100%);
+    opacity: var(--photo, 1); transition: opacity .28s linear; -webkit-mask-image: var(--cut); mask-image: var(--cut);
+}
+
 /* ==========================================================================
-   5. PROJETS ET FENÊTRES DE DÉMO
+   5. LA MÉTHODE
+   Quatre étapes côte à côte ; avec les grains de lumière, elles deviennent un petit film
+   qui avance avec le défilement (voir la partie 12).
+   ========================================================================== */
+.acts { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 2.2rem; margin-top: 2.5rem; }
+.act p { color: var(--muted); margin-top: .8rem; }
+.film-view, .film-run { display: none; }
+
+/* ==========================================================================
+   6. PROJETS ET FENÊTRES DE DÉMO
    ========================================================================== */
 .project { margin-top: clamp(4rem, 11vh, 8rem); }
 .projects .section-intro + .project { margin-top: clamp(3rem, 7vh, 5rem); }
@@ -163,10 +189,11 @@ html:not(.dark-mode) .stage::before { opacity: .28; }
 .seg button { min-height: 38px; padding: 0 1.05rem; border: 0; border-radius: 99px; background: none; color: var(--ink); font: 600 .94rem/1 var(--text); cursor: pointer; transition: background-color var(--fast), color var(--fast); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .stage-screen { position: relative; height: min(74vh, 720px); min-height: 460px; overflow: hidden; border-radius: 20px; background: #0a0b36; display: grid; place-items: center; }
+/* Le téléphone glisse sous le pointeur, devant la capture d'ordinateur, pour donner de la profondeur */
 .stage-desktop { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-.stage-phone { position: absolute; right: 5%; bottom: -14%; width: auto; height: 86%; border: 7px solid #05061f; border-radius: 34px; box-shadow: 0 24px 60px rgba(4, 5, 40, .5); transition: transform .8s var(--out); }
+.stage-phone { position: absolute; right: 5%; bottom: -14%; width: auto; height: 86%; border: 7px solid #05061f; border-radius: 34px; box-shadow: 0 24px 60px rgba(4, 5, 40, .5); translate: calc(var(--px, 0) * 60px) calc(var(--py, 0) * 40px); transition: transform .8s var(--out), translate .7s var(--out); }
 .stage-screen:hover .stage-phone { transform: translateY(-6%) rotate(-2deg); }
-.stage-play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 1rem 2rem; font-size: 1.15rem; background: #2bf060; color: #04122a; box-shadow: 0 12px 40px rgba(4, 5, 40, .45); }
+.stage-play { position: absolute; left: 50%; top: 50%; translate: calc(-50% + var(--mx, 0px)) calc(-50% + var(--my, 0px)); padding: 1rem 2rem; font-size: 1.15rem; background: #2bf060; color: #04122a; box-shadow: 0 12px 40px rgba(4, 5, 40, .45); }
 .stage-play:hover { background: #7ef79d; }
 .stage.is-live .stage-desktop, .stage.is-live .stage-phone, .stage.is-live .stage-play { display: none; }
 .stage iframe { width: 100%; height: 100%; border: 0; background: #fff; animation: boot .7s var(--out) both; }
@@ -177,13 +204,13 @@ html:not(.dark-mode) .stage::before { opacity: .28; }
 @keyframes boot { from { opacity: 0; transform: scale(.94); } }
 
 /* ==========================================================================
-   6. STUDIO
+   7. STUDIO
    ========================================================================== */
 .with-spot { display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 24vw, 340px); align-items: center; gap: clamp(1.5rem, 5vw, 5rem); }
 .spot-left { grid-template-columns: clamp(220px, 34vw, 460px) minmax(0, 1fr); }
 .spot { width: 100%; aspect-ratio: 1; cursor: pointer; }
-html.no-gl .spot, html:not(.js) .spot { display: none; }
-html.no-gl .with-spot, html:not(.js) .with-spot { grid-template-columns: 1fr; }
+html.no-gl .spot, html:not(.js) .spot, html.no-grains [data-grains] { display: none; }
+html.no-gl .with-spot, html:not(.js) .with-spot, html.no-grains .spot-left { grid-template-columns: 1fr; }
 
 .studio-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: clamp(1.5rem, 3.5vw, 3.5rem); margin-top: 2.5rem; align-items: start; }
 .studio-controls { display: grid; gap: 1.6rem; }
@@ -294,11 +321,11 @@ html.no-gl .with-spot, html:not(.js) .with-spot { grid-template-columns: 1fr; }
 }
 
 /* ==========================================================================
-   7. OUTILS, À PROPOS, QUESTIONS
+   8. OUTILS, À PROPOS, QUESTIONS
    ========================================================================== */
 .skills-list { list-style: none; display: flex; flex-wrap: wrap; gap: .3em .75em; font: 500 clamp(1.35rem, 3.1vw, 2.7rem)/1.25 var(--title); letter-spacing: -.03em; margin-top: 1.5rem; }
-.skills-list li { transition: color var(--fast); }
-.skills-list li:hover { color: var(--link); }
+.skills-list li { transition: color .35s ease; }
+.skills-list li:hover, .js .skills-list li.is-lit { color: var(--link); }
 .about-container { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .about-photo { width: 100%; border-radius: var(--r); }
 .about-lead { font: 400 clamp(1.35rem, 2.5vw, 2.2rem)/1.3 var(--title); letter-spacing: -.03em; max-width: 24em; text-wrap: pretty; }
@@ -319,7 +346,7 @@ html.no-gl .with-spot, html:not(.js) .with-spot { grid-template-columns: 1fr; }
 .faq details p { padding-bottom: 1.5rem; max-width: 62ch; color: var(--muted); }
 
 /* ==========================================================================
-   8. CONTACT ET PIED DE PAGE
+   9. CONTACT ET PIED DE PAGE
    ========================================================================== */
 .contact-container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; }
 .contact .spot { max-width: 340px; margin: 1.5rem auto 0; }
@@ -347,13 +374,14 @@ html.no-gl .with-spot, html:not(.js) .with-spot { grid-template-columns: 1fr; }
 .footer { padding: 2rem 0 1.75rem; overflow: hidden; }
 .wordmark { font: 600 11.4vw/1 var(--title); letter-spacing: -.06em; text-align: center; white-space: nowrap; color: color-mix(in oklab, var(--link) 16%, var(--bg)); margin-bottom: 1.5rem; }
 .footer .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; }
+@media (min-width: 861px) and (max-width: 1440px) { .footer .container { padding-right: 96px; } }  /* place du bouton « retour en haut » */
 .footer small { font-size: .95rem; color: var(--muted); }
 .footer-links { display: flex; gap: 1.5rem; }
 .footer a, .link-btn { color: var(--link); text-decoration: underline; text-underline-offset: .2em; padding: .5rem 0; }
 .link-btn { background: none; border: 0; font: inherit; cursor: pointer; }
 
 /* ==========================================================================
-   9. PAGES DE PROJET ET PAGES DE TEXTE
+   10. PAGES DE PROJET ET PAGES DE TEXTE
    ========================================================================== */
 .project-header { padding: clamp(2.5rem, 8vh, 6rem) 0 clamp(2rem, 5vh, 3.5rem); }
 .project-header p { color: var(--muted); font-size: clamp(1.1rem, 1.5vw, 1.3rem); max-width: 54ch; margin-top: 1rem; }
@@ -413,14 +441,14 @@ html.no-gl .with-spot, html:not(.js) .with-spot { grid-template-columns: 1fr; }
 .not-found .btn { margin: 2rem .35rem 0; }
 
 /* ==========================================================================
-   10. ÉLÉMENTS FLOTTANTS ET FENÊTRES
+   11. ÉLÉMENTS FLOTTANTS ET FENÊTRES
    ========================================================================== */
 img.is-loading { background: linear-gradient(100deg, var(--panel) 40%, var(--panel-2) 50%, var(--panel) 60%) 0 0 / 200% 100%; animation: shimmer 1.2s linear infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
 .floating-actions { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 90; display: flex; flex-direction: row-reverse; align-items: center; gap: .6rem; pointer-events: none; }
 .floating-actions > * { pointer-events: auto; }
 .scroll-to-top-btn { width: 52px; height: 52px; background: var(--panel); border: 1px solid var(--line); }
-.floating-contact { transition: opacity var(--fast), visibility var(--fast), background-color var(--fast); }
+.floating-contact { transition: opacity var(--fast), visibility var(--fast), background-color var(--fast), translate .4s var(--out); }
 .js .scroll-to-top-btn:not(.visible), .floating-contact.is-hidden { opacity: 0; visibility: hidden; }
 .cookie-banner { position: fixed; left: 50%; bottom: 1.1rem; translate: -50% 0; z-index: 150; width: min(860px, calc(100% - 2rem)); display: flex; align-items: center; gap: 1.5rem; padding: .9rem 1rem .9rem 1.6rem; border: 1px solid var(--line); border-radius: 32px; background: var(--panel); box-shadow: 0 20px 60px -20px rgba(4, 5, 60, .7); font-size: .97rem; line-height: 1.45; }
 .cookie-banner a { color: var(--link); }
@@ -443,21 +471,58 @@ img.is-loading { background: linear-gradient(100deg, var(--panel) 40%, var(--pan
 .search-results span { font-size: .95rem; color: var(--muted); }
 
 /* ==========================================================================
-   11. ANIMATIONS LIÉES AU DÉFILEMENT
+   12. ANIMATIONS LIÉES AU DÉFILEMENT
    ========================================================================== */
 .js .reveal { opacity: 0; transform: translateY(44px); transition: opacity .8s var(--out), transform .9s var(--out); }
 .js .reveal.visible { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: no-preference) {
+
+/* Titres découpés en mots par script.js : chaque mot monte derrière un cache */
+.w { display: inline-block; vertical-align: top; overflow: clip; padding: .1em .06em .2em; margin: -.1em -.06em -.2em; }
+.w > span { display: inline-block; transition: transform .95s var(--out) calc(var(--i) * 55ms); }
+.js .reveal.split { opacity: 1; transform: none; }
+.reveal.split:not(.visible) .w > span { transform: translateY(125%) rotate(7deg); }
+.js .hero-text > h1.split { animation: none; }
+h1.split .w > span { animation: word-up 1.1s var(--out) calc(var(--i) * 60ms + .1s) both; }
+@keyframes word-up { from { transform: translateY(125%) rotate(7deg); } }
+/* Le grand nom du bas de page : les lettres prennent du poids l'une après l'autre, puis sous le pointeur */
+.wordmark span { display: inline-block; font-weight: 200; transition: font-weight .9s var(--out) calc(var(--i) * 55ms); }
+.wordmark.visible span { font-weight: 600; }
+.wordmark.is-touched span { transition: font-weight .28s ease-out; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    /* La méthode devient une scène fixe : le défilement fait avancer l'histoire */
+    html.js:not(.no-gl, .no-grains) .film { height: 480vh; height: 480svh; padding: 0; scroll-margin-top: -2px; }
+    html.js:not(.no-gl, .no-grains) .film-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+    html.js:not(.no-gl, .no-grains) .film-container { position: relative; max-width: max(1280px, 72vw); height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 2rem; }
+    html.js:not(.no-gl, .no-grains) .film h2 { font-size: 1.05rem; letter-spacing: -.02em; color: var(--link); margin-bottom: 1.6rem; }
+    html.js:not(.no-gl, .no-grains) .acts { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+    html.js:not(.no-gl, .no-grains) .act { grid-area: 1 / 1; }
+    html.js:not(.no-gl, .no-grains) .act h3 { font-size: clamp(2.1rem, min(4.4vw, 9vh), 6rem); line-height: 1.06; letter-spacing: -.045em; }
+    html.js:not(.no-gl, .no-grains) .act p { max-width: 36ch; margin-top: 1.4rem; font-size: 1.12rem; opacity: 0; transform: translateY(24px); transition: opacity .35s ease, transform .5s ease; }
+    html.js:not(.no-gl, .no-grains) .act.is-on p { opacity: 1; transform: none; transition: opacity .7s ease .3s, transform .9s var(--out) .3s; }
+    html.js:not(.no-gl, .no-grains) .act.is-past p { transform: translateY(-24px); }
+    html.js:not(.no-gl, .no-grains) .act .w > span { transform: translateY(125%) rotate(7deg); transition: transform .55s cubic-bezier(.5, 0, .7, .4) calc(var(--i) * 20ms); }
+    html.js:not(.no-gl, .no-grains) .act.is-past .w > span { transform: translateY(-125%) rotate(-5deg); }
+    html.js:not(.no-gl, .no-grains) .act.is-on .w > span { transform: none; transition: transform 1s var(--out) calc(var(--i) * 60ms + .18s); }
+    html.js:not(.no-gl, .no-grains) .film-view { display: block; align-self: stretch; margin: 96px 0 40px; }
+    html.js:not(.no-gl, .no-grains) .film-run { position: absolute; left: max(20px, 3.5vw); bottom: 2.6rem; display: flex; gap: .5rem; width: min(260px, 50vw); }
+    .film-run i { flex: 1; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .film-run i::after { content: ''; display: block; height: 100%; background: var(--mark); transform-origin: 0 50%; transform: scaleX(clamp(0, var(--run, 0) * 4 - var(--n), 1)); }
+    .film-run i:nth-child(1) { --n: 0; } .film-run i:nth-child(2) { --n: 1; } .film-run i:nth-child(3) { --n: 2; } .film-run i:nth-child(4) { --n: 3; }
     @supports (animation-timeline: view()) {
         /* L'accueil reste en place pendant que l'on traverse l'anneau */
         html.js:not(.no-gl) .hero { min-height: 150svh; align-items: start; }
         html.js:not(.no-gl) .hero-text { animation: leave linear both; animation-timeline: scroll(root); animation-range: 2vh 32vh; }
         html.js:not(.no-gl) .portal { animation: enter linear both; animation-timeline: scroll(root); animation-range: 4vh 46vh; }
         @keyframes leave { to { opacity: 0; transform: translateX(-7vw); } }
+        @keyframes cue { to { opacity: 0; visibility: hidden; } }
         @keyframes enter { 45% { opacity: 1; } to { opacity: 0; transform: scale(1.9); } }
         @media (min-width: 861px) and (min-height: 600px) {
             html.js:not(.no-gl) .hero { padding-bottom: 0; }
             html.js:not(.no-gl) .hero-container { position: sticky; top: 76px; min-height: calc(100svh - 110px); }
+            @media (min-height: 780px) {
+                html.js:not(.no-gl) .scroll-cue { display: flex; position: absolute; left: 50%; bottom: -.4rem; translate: -50% 0; animation: cue linear both; animation-timeline: scroll(root); animation-range: 0 14vh; }
+            }
         }
         @media (max-width: 860px) {
             html.js:not(.no-gl) .hero-text { animation-range: 14vh 46vh; }
@@ -480,7 +545,7 @@ img.is-loading { background: linear-gradient(100deg, var(--panel) 40%, var(--pan
 .theme-wave .stage { view-transition-name: none !important; }
 
 /* ==========================================================================
-   12. PETITS ÉCRANS
+   13. PETITS ÉCRANS
    ========================================================================== */
 @media (max-width: 1080px) {
     .studio-grid, .project-details-grid { grid-template-columns: minmax(0, 1fr); }
@@ -509,6 +574,19 @@ img.is-loading { background: linear-gradient(100deg, var(--panel) 40%, var(--pan
     .spot-left { grid-template-columns: minmax(0, 1fr); }
     .spot-left .spot { width: 60vw; margin: 0 auto; }
     .contact .spot { display: none; }
+}
+/* La méthode sur un téléphone tenu droit : l'image au-dessus, le texte en dessous */
+@media screen and (max-width: 860px) and (max-aspect-ratio: 5 / 4) {
+    html.js:not(.no-gl, .no-grains) .film-container { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 0; padding-bottom: 5.4rem; }
+    html.js:not(.no-gl, .no-grains) .film-view { order: -1; margin: 70px 0 0; }
+    html.js:not(.no-gl, .no-grains) .film h2 { margin-bottom: .9rem; }
+    html.js:not(.no-gl, .no-grains) .act p { margin-top: .8rem; font-size: 1.02rem; }
+}
+@media screen and (max-height: 520px) {
+    html.js:not(.no-gl, .no-grains) .film h2 { margin-bottom: .7rem; }
+    html.js:not(.no-gl, .no-grains) .act p { margin-top: .7rem; font-size: 1rem; }
+    html.js:not(.no-gl, .no-grains) .film-view { margin: 78px 0 14px; }
+    html.js:not(.no-gl, .no-grains) .film-run { bottom: 1.2rem; }
 }
 @media (max-width: 799px) {
     /* Sur téléphone, la démo s'ouvre en plein écran : on montre l'écran du téléphone */
@@ -539,20 +617,21 @@ img.is-loading { background: linear-gradient(100deg, var(--panel) 40%, var(--pan
 }
 
 /* ==========================================================================
-   13. VERSION IMPRIMABLE
+   14. VERSION IMPRIMABLE
    ========================================================================== */
 @media print {
     :root, html.dark-mode { color-scheme: light; --bg: white; --panel: white; --panel-2: white; --ink: black; --muted: #222; --line: #bbb; --link: black; }
-    .space, .navbar, .floating-actions, .cookie-banner, .toast, .reading-progress, .skip-link, .page-tools, .demo-block, .stage, .hero-actions, .portal, .spot, .studio,
+    .space, .navbar, .scroll-cue, .floating-actions, .cookie-banner, .toast, .reading-progress, .skip-link, .page-tools, .demo-block, .stage, .hero-actions, .portal, .spot, .studio,
     .contact, .footer-links, .wordmark, .next-project, .gallery-btn, .gallery-zoom, .gallery-count, .gallery-main-image, dialog { display: none !important; }
     * { box-shadow: none !important; animation: none !important; transition: none !important; }
-    .js .reveal { opacity: 1 !important; transform: none !important; }
+    .js .reveal, .w > span { opacity: 1 !important; transform: none !important; }
     body { font-size: 11pt; line-height: 1.5; }
-    section, .hero, .project-header { padding: 1rem 0 !important; min-height: 0; }
+    section, .hero, .project-header { padding: 1rem 0 !important; min-height: 0 !important; height: auto !important; }
     h1 { font-size: 24pt; } h2 { font-size: 16pt; margin-bottom: .75rem; } h3 { font-size: 13pt; }
     h2, h3 { break-after: avoid; position: static !important; }
     details, .project-meta, .thumbnail { break-inside: avoid; }
     .hero-container, .about-container, .faq-container, .with-spot { display: block; }
+    .acts { grid-template-columns: 1fr 1fr; gap: 1rem 2rem; margin-top: 0; }
     .about-photo { display: none; }
     .project-details-grid { grid-template-columns: 2fr 1fr; gap: 2rem; margin: 1rem 0; }
     .project-meta { position: static; }
