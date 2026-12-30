@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démo Planning Les Petites Fées - Jason Pougin</title>
+    <meta name="description" content="Testez une démo du planning Les Petites Fées avec des données fictives : demandes de nettoyage, calendrier, validation et stock.">
+    <link rel="canonical" href="https://www.pouginjason.be/demo-petites-fees.html">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="stylesheet" href="demo-petites-fees.css">
+    <script src="demo-petites-fees.js" defer></script>
+</head>
+<body>
+    <div class="demo-bar">
+        <span><strong>Démo</strong> : données fictives, enregistrées uniquement dans votre navigateur.</span>
+        <span class="demo-links">
+            <button type="button" data-act="reset">Réinitialiser</button>
+            <a href="projet-petites-fees.html">Retour au projet</a>
+        </span>
+    </div>
+    <div class="layout">
+        <header class="side">
+            <div class="side-top">
+                <span class="brand">Les Petites Fées<small>Service de nettoyage</small></span>
+                <button type="button" class="icon" data-act="dark" id="dark" aria-label="Thème sombre"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+            </div>
+            <div class="views" role="group" aria-label="Choisir la vue">
+                <a href="#client/accueil" data-view="client">Client</a>
+                <a href="#gestion/tableau" data-view="gestion">Gestionnaire</a>
+            </div>
+            <nav id="menu" aria-label="Menu de l'application"></nav>
+        </header>
+        <main id="app" tabindex="-1"><noscript>Cette démo a besoin de JavaScript.</noscript></main>
+    </div>
+    <div id="toast" role="status"></div>
+</body>
+</html>
