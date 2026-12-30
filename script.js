@@ -1,156 +1,420 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Dossier du site, valable aussi depuis la page 404 affichée sur une adresse quelconque
+    const siteRoot = new URL('.', $('script[src$="script.js"]').src).href;
 
-    // --- GESTION DU MESSAGE D'ACCUEIL DYNAMIQUE ---
-    const greetingTitle = document.querySelector('#greeting-title');
-    if (greetingTitle) {
-        const currentHour = new Date().getHours();
-        let greeting;
+    // Le stockage peut être bloqué par le navigateur : on ne doit jamais planter pour ça
+    const store = {
+        get(area, key) { try { return window[area].getItem(key); } catch { return null; } },
+        set(area, key, value) { try { window[area].setItem(key, value); } catch { /* ignoré */ } },
+        remove(area, key) { try { window[area].removeItem(key); } catch { /* ignoré */ } }
+    };
 
-        if (currentHour < 12) {
-            greeting = "Bonjour ! Prêt à créer aujourd'hui ?";
-        } else if (currentHour < 18) {
-            greeting = "Bon après-midi ! Un projet en tête ?";
-        } else {
-            greeting = "Bonsoir ! En quête d'inspiration ?";
-        }
-        
-        greetingTitle.textContent = greeting;
+    // --- MESSAGE D'ACCUEIL SELON L'HEURE ---
+    const greeting = $('#greeting');
+    if (greeting) {
+        const hour = new Date().getHours();
+        greeting.textContent = hour < 12 ? 'Bonjour !' : hour < 18 ? 'Bon après-midi !' : 'Bonsoir !';
     }
 
-    // --- GESTION DU THÈME SOMBRE (DARK MODE) ---
-    const themeToggle = document.querySelector('#checkbox');
-    const currentTheme = localStorage.getItem('theme');
-    if (currentTheme) {
-        document.body.classList.add(currentTheme);
-        if (currentTheme === 'dark-mode') {
-            themeToggle.checked = true;
-        }
-    }
-    themeToggle.addEventListener('change', function() {
-        if (this.checked) {
-            document.body.classList.add('dark-mode');
-            localStorage.setItem('theme', 'dark-mode');
-        } else {
-            document.body.classList.remove('dark-mode');
-            localStorage.setItem('theme', 'light-mode');
+    // --- THÈME SOMBRE ---
+    const themeToggle = $('#theme-toggle');
+    const setTheme = dark => {
+        document.documentElement.classList.toggle('dark-mode', dark);
+        themeToggle.setAttribute('aria-pressed', dark);
+    };
+    setTheme(document.documentElement.classList.contains('dark-mode'));
+    themeToggle.addEventListener('click', () => {
+        const dark = !document.documentElement.classList.contains('dark-mode');
+        setTheme(dark);
+        store.set('localStorage', 'theme', dark ? 'dark-mode' : 'light-mode');
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        if (!store.get('localStorage', 'theme')) setTheme(e.matches);
+    });
+
+    // --- MENU MOBILE ---
+    const hamburger = $('.hamburger');
+    const navMenu = $('#nav-menu');
+    const setMenu = open => {
+        hamburger.classList.toggle('active', open);
+        navMenu.classList.toggle('active', open);
+        hamburger.setAttribute('aria-expanded', open);
+    };
+    hamburger.addEventListener('click', () => setMenu(!navMenu.classList.contains('active')));
+    navMenu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', e => { if (!e.target.closest('.navbar')) setMenu(false); });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && navMenu.classList.contains('active')) {
+            setMenu(false);
+            hamburger.focus();
         }
     });
 
-    // --- GESTION DU MENU HAMBURGER ---
-    const hamburger = document.querySelector(".hamburger");
-    const navMenu = document.querySelector("#nav-menu");
-    if (hamburger && navMenu) {
-        hamburger.addEventListener("click", () => {
-            hamburger.classList.toggle("active");
-            navMenu.classList.toggle("active");
-            
-            // Mise à jour de l'attribut ARIA pour l'accessibilité
-            const isExpanded = hamburger.classList.contains("active");
-            hamburger.setAttribute("aria-expanded", isExpanded);
-        });
-        document.querySelectorAll('.nav-menu a').forEach(link => {
-            link.addEventListener('click', () => {
-                hamburger.classList.remove('active');
-                navMenu.classList.remove('active');
-                hamburger.setAttribute('aria-expanded', 'false');
-            });
-        });
+    // --- BARRE DE PROGRESSION, HEADER ET RETOUR EN HAUT ---
+    const progress = $('.reading-progress');
+    const topBtn = $('.scroll-to-top-btn');
+    const onScroll = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        progress.style.transform = `scaleX(${max > 0 ? Math.min(scrollY / max, 1) : 0})`;
+        $('.navbar').classList.toggle('scrolled', scrollY > 20);
+        topBtn.classList.toggle('visible', scrollY > 500);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+    topBtn.addEventListener('click', e => {
+        e.preventDefault();
+        scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        $('.nav-brand').focus({ preventScroll: true });
+    });
+
+    // Le bouton de contact flottant s'efface quand le formulaire est à l'écran
+    const contactSection = $('#contact');
+    if (contactSection) {
+        new IntersectionObserver(([entry]) => {
+            $('.floating-contact').classList.toggle('is-hidden', entry.isIntersecting);
+        }).observe(contactSection);
     }
 
-    // --- ANIMATIONS À L'APPARITION AU DÉFILEMENT (SCROLL) ---
-    const elementsToAnimate = document.querySelectorAll('.project-card, .service-card, .about-container, .skills-grid');
-    const scrollObserver = new IntersectionObserver((entries) => {
+    // --- ANIMATIONS D'APPARITION ---
+    const revealObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('visible');
-                scrollObserver.unobserve(entry.target);
+                revealObserver.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.15 });
-    elementsToAnimate.forEach(element => {
-        scrollObserver.observe(element);
+    }, { threshold: 0.1 });
+    $$('.project-card, .service-card, .about-container, .skills-grid').forEach(el => revealObserver.observe(el));
+
+    // Effet de chargement sur les images qui ne sont pas encore arrivées
+    $$('main img').forEach(img => {
+        if (img.complete) return;
+        img.classList.add('is-loading');
+        const done = () => img.classList.remove('is-loading');
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
     });
 
-    // --- GESTION DU LIEN ACTIF DANS LA NAVIGATION ---
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('.nav-menu a');
-    if(sections.length > 0 && navLinks.length > 0) {
-        const sectionObserver = new IntersectionObserver((entries) => {
+    // --- LIEN ACTIF DANS LA NAVIGATION ---
+    const navLinks = $$('.nav-menu a');
+    const linkedSections = $$('main section[id]');
+    if (linkedSections.length) {
+        const sectionObserver = new IntersectionObserver(entries => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const id = entry.target.getAttribute('id');
-                    navLinks.forEach(link => {
-                        link.classList.remove('active-link');
-                        // Vérifie si le href se termine par #id pour fonctionner avec index.html#projets
-                        if(link.getAttribute('href').endsWith(`#${id}`)) {
-                            link.classList.add('active-link');
-                        }
-                    });
-                }
+                if (!entry.isIntersecting) return;
+                navLinks.forEach(link => link.classList.toggle('active-link', link.hash === `#${entry.target.id}`));
             });
-        }, { threshold: 0.5, rootMargin: "-80px 0px 0px 0px" });
-        sections.forEach(section => {
-            sectionObserver.observe(section);
-        });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        linkedSections.forEach(section => sectionObserver.observe(section));
     }
-    
-    // --- GESTION DE LA GALERIE DE PROJET AVEC MINIATURES ---
-    const galleryContainer = document.querySelector('#project-gallery');
 
-    if (galleryContainer) {
-        const mainImage = galleryContainer.querySelector('.gallery-main-image img');
-        const thumbnails = galleryContainer.querySelectorAll('.thumbnail');
-        const prevBtn = galleryContainer.querySelector('.prev-btn');
-        const nextBtn = galleryContainer.querySelector('.next-btn');
-        
-        let currentIndex = 0;
-        const allImageSources = Array.from(thumbnails).map(thumb => thumb.src);
+    // --- PETIT MESSAGE TEMPORAIRE ---
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+    let toastTimer;
+    const showToast = text => {
+        toast.textContent = text;
+        toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('visible'), 2500);
+    };
 
-        function showImage(index) {
-            // Animation de fondu
-            mainImage.style.opacity = '0';
-            
-            setTimeout(() => {
-                mainImage.src = allImageSources[index];
-                mainImage.style.opacity = '1';
-            }, 300);
-
-            // Mettre à jour la miniature active
-            thumbnails.forEach(thumb => thumb.classList.remove('active-thumbnail'));
-            thumbnails[index].classList.add('active-thumbnail');
-            
-            // Centrer la miniature active dans la vue
-            thumbnails[index].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-
-            currentIndex = index;
+    // --- BOUTONS COPIER ET IMPRIMER ---
+    const copy = async (text, success) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast(success);
+        } catch {
+            showToast('La copie a échoué. Sélectionnez le texte pour le copier.');
         }
+    };
+    $$('[data-copy-link]').forEach(btn => btn.addEventListener('click', () => {
+        copy($('link[rel="canonical"]')?.href || location.href, 'Lien copié');
+    }));
+    $$('[data-print]').forEach(btn => btn.addEventListener('click', () => print()));
 
-        thumbnails.forEach(thumb => {
-            thumb.addEventListener('click', (e) => {
-                const index = parseInt(e.target.dataset.index);
-                showImage(index);
+    // --- FENÊTRE DE CONFIRMATION ---
+    const askConfirm = (title, text, action) => new Promise(resolve => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'dialog';
+        dialog.setAttribute('aria-labelledby', 'confirm-title');
+        dialog.innerHTML = `
+            <form method="dialog">
+                <h2 id="confirm-title"></h2>
+                <p></p>
+                <div class="dialog-actions">
+                    <button class="btn btn-secondary btn-small" value="">Annuler</button>
+                    <button class="btn btn-primary btn-small" value="ok"></button>
+                </div>
+            </form>`;
+        $('h2', dialog).textContent = title;
+        $('p', dialog).textContent = text;
+        $('[value="ok"]', dialog).textContent = action;
+        dialog.addEventListener('close', () => {
+            dialog.remove();
+            resolve(dialog.returnValue === 'ok');
+        });
+        document.body.append(dialog);
+        dialog.showModal();
+    });
+
+    // --- COOKIES ET SUIVI UTM ---
+    // La provenance (utm_source, etc.) n'est gardée et transmise qu'avec l'accord du visiteur.
+    const consent = () => store.get('localStorage', 'consent');
+    const urlUtm = {};
+    new URLSearchParams(location.search).forEach((value, key) => {
+        if (/^utm_(source|medium|campaign|term|content)$/.test(key)) urlUtm[key] = value.slice(0, 200);
+    });
+    const saveUtm = () => {
+        if (consent() === 'accepted' && Object.keys(urlUtm).length) {
+            store.set('sessionStorage', 'utm', JSON.stringify(urlUtm));
+        }
+    };
+    const getUtm = () => {
+        if (consent() !== 'accepted') return {};
+        try { return JSON.parse(store.get('sessionStorage', 'utm')) || urlUtm; } catch { return urlUtm; }
+    };
+    const showCookieBanner = () => {
+        if ($('.cookie-banner')) return;
+        const banner = document.createElement('section');
+        banner.className = 'cookie-banner';
+        banner.setAttribute('aria-label', 'Choix des cookies');
+        banner.innerHTML = `
+            <p>Puis-je retenir le lien qui vous a amené ici, pour savoir d'où viennent mes visiteurs ? Aucune publicité. <a href="${siteRoot}confidentialite.html#cookies">En savoir plus</a></p>
+            <div class="cookie-actions">
+                <button type="button" class="btn btn-secondary btn-small" data-choice="refused">Refuser</button>
+                <button type="button" class="btn btn-secondary btn-small" data-choice="accepted">Accepter</button>
+            </div>`;
+        banner.addEventListener('click', e => {
+            const choice = e.target.dataset.choice;
+            if (!choice) return;
+            store.set('localStorage', 'consent', choice);
+            if (choice === 'accepted') saveUtm();
+            else store.remove('sessionStorage', 'utm');
+            document.body.classList.remove('has-cookie-banner');
+            banner.remove();
+            showToast('Choix enregistré');
+        });
+        document.body.classList.add('has-cookie-banner');
+        $('.skip-link').after(banner);
+    };
+    saveUtm();
+    if (!consent()) showCookieBanner();
+    $$('[data-cookie-settings]').forEach(btn => btn.addEventListener('click', () => {
+        showCookieBanner();
+        $('.cookie-banner button').focus();
+    }));
+
+    // --- RECHERCHE SUR LE SITE ---
+    // L'index est construit à partir des titres des pages : il reste à jour tout seul.
+    // Pour rendre un nouveau projet trouvable, ajoutez sa page ici.
+    const searchPages = ['index.html', 'projet-jpclean.html', 'projet-pointeuse.html', 'confidentialite.html'];
+    const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
+    let indexPromise;
+    const loadIndex = async () => {
+        const results = await Promise.allSettled(searchPages.map(async page => {
+            const response = await fetch(siteRoot + page);
+            if (!response.ok) throw new Error(page);
+            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const pageName = page === 'index.html' ? 'Accueil' : $('h1', doc).textContent;
+            return $$('main h1, main h2, main h3, main summary', doc)
+                .filter(el => !el.closest('[hidden]'))
+                .map(el => {
+                    const anchor = el.id || el.closest('section[id], div[id]')?.id;
+                    const next = el.nextElementSibling;
+                    const text = next && next.matches('p, ul, .skills-grid, .section-intro') ? next.textContent.replace(/\s+/g, ' ').trim() : '';
+                    return { title: el.textContent.trim(), text, pageName, url: siteRoot + page + (anchor ? `#${anchor}` : '') };
+                });
+        }));
+        const entries = results.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
+        if (!entries.length) throw new Error('index vide');
+        return entries.map(entry => ({ ...entry, titleKey: normalize(entry.title), key: normalize(`${entry.title} ${entry.text} ${entry.pageName}`) }));
+    };
+
+    const searchDialog = document.createElement('dialog');
+    searchDialog.className = 'dialog search-dialog';
+    searchDialog.setAttribute('aria-label', 'Recherche sur le site');
+    searchDialog.innerHTML = `
+        <div class="search-head">
+            <input type="search" aria-label="Rechercher" placeholder="Rechercher un projet, un service…" autocomplete="off">
+            <button type="button" class="btn btn-secondary btn-small">Fermer</button>
+        </div>
+        <p class="search-status" role="status"></p>
+        <ul class="search-results"></ul>`;
+    document.body.append(searchDialog);
+    const searchInput = $('input', searchDialog);
+    const searchStatus = $('.search-status', searchDialog);
+    const searchResults = $('.search-results', searchDialog);
+
+    const runSearch = async () => {
+        const query = searchInput.value;
+        const words = normalize(query).split(/\s+/).filter(Boolean);
+        let entries;
+        try {
+            indexPromise ??= loadIndex();
+            entries = await indexPromise;
+        } catch {
+            indexPromise = undefined;
+            searchStatus.textContent = 'La recherche est indisponible. Vérifiez votre connexion puis réessayez.';
+            return;
+        }
+        if (query !== searchInput.value) return; // une frappe plus récente a pris le relais
+        searchResults.replaceChildren();
+        if (!words.length) { searchStatus.textContent = ''; return; }
+        const inTitle = entry => words.every(word => entry.titleKey.includes(word));
+        const found = entries
+            .filter(entry => words.every(word => entry.key.includes(word)))
+            .sort((a, b) => inTitle(b) - inTitle(a))
+            .slice(0, 8);
+        searchStatus.textContent = found.length
+            ? `${found.length} résultat${found.length > 1 ? 's' : ''}`
+            : `Aucun résultat pour « ${query.trim()} »`;
+        found.forEach(entry => {
+            const link = document.createElement('a');
+            link.href = entry.url;
+            const title = document.createElement('strong');
+            title.textContent = entry.title;
+            const detail = document.createElement('span');
+            const text = entry.text.length > 90 ? `${entry.text.slice(0, 90)}…` : entry.text;
+            detail.textContent = [entry.pageName, text].filter(Boolean).join(' : ');
+            link.append(title, detail);
+            const item = document.createElement('li');
+            item.append(link);
+            searchResults.append(item);
+        });
+    };
+    const openSearch = () => {
+        if ($('dialog[open]')) return;
+        setMenu(false);
+        searchDialog.showModal();
+        searchInput.select();
+        runSearch();
+    };
+    $('#search-open').addEventListener('click', openSearch);
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+    });
+    searchInput.addEventListener('input', runSearch);
+    searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') $('a', searchResults)?.click(); });
+    $('button', searchDialog).addEventListener('click', () => searchDialog.close());
+    searchDialog.addEventListener('click', e => {
+        if (e.target === searchDialog || e.target.closest('a')) searchDialog.close();
+    });
+
+    // --- FORMULAIRE DE CONTACT ---
+    const form = $('#contact-form');
+    if (form) {
+        const { email, message } = form.elements;
+        const submitBtn = $('[type="submit"]', form);
+        const errorBox = $('#form-error');
+        const successBox = $('#form-success');
+        form.noValidate = true; // nos messages remplacent ceux du navigateur
+
+        const check = field => {
+            let text = '';
+            if (!field.value.trim()) text = field === email ? 'Indiquez votre email.' : 'Écrivez votre message.';
+            else if (!field.validity.valid) text = 'Cet email semble incomplet. Exemple : nom@exemple.be';
+            const error = $(`#${field.id}-error`);
+            error.textContent = text;
+            error.hidden = !text;
+            field.setAttribute('aria-invalid', Boolean(text));
+            return !text;
+        };
+        [email, message].forEach(field => {
+            field.addEventListener('blur', () => { if (field.value) check(field); });
+            field.addEventListener('input', () => { if (field.getAttribute('aria-invalid') === 'true') check(field); });
+        });
+
+        let sending = false;
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (sending) return;
+            const invalid = [email, message].filter(field => !check(field));
+            if (invalid.length) { invalid[0].focus(); return; }
+
+            const data = new FormData(form);
+            Object.entries(getUtm()).forEach(([key, value]) => data.append(key, value));
+            sending = true;
+            errorBox.hidden = true;
+            submitBtn.classList.add('is-sending');
+            submitBtn.textContent = 'Envoi en cours…';
+            try {
+                const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error(`Formspree ${response.status}`);
+                form.reset();
+                form.hidden = true;
+                successBox.hidden = false;
+                successBox.focus();
+            } catch {
+                $('p', errorBox).textContent = "Votre message n'a pas pu être envoyé. Vérifiez votre connexion et réessayez. Votre texte est conservé.";
+                errorBox.hidden = false;
+            } finally {
+                sending = false;
+                submitBtn.classList.remove('is-sending');
+                submitBtn.textContent = 'Envoyer';
+            }
+        });
+
+        $('#copy-message').addEventListener('click', () => copy(message.value, 'Message copié'));
+        $('#form-again').addEventListener('click', () => {
+            successBox.hidden = true;
+            form.hidden = false;
+            email.focus();
+        });
+        $('#form-clear').addEventListener('click', async () => {
+            if (!email.value && !message.value) return;
+            if (!await askConfirm('Effacer le formulaire ?', 'Votre email et votre message seront perdus.', 'Effacer')) return;
+            form.reset();
+            errorBox.hidden = true;
+            [email, message].forEach(field => {
+                field.removeAttribute('aria-invalid');
+                $(`#${field.id}-error`).hidden = true;
             });
+            email.focus();
         });
+        // Le navigateur demande confirmation avant de quitter avec un message non envoyé
+        addEventListener('beforeunload', e => { if (message.value.trim()) e.preventDefault(); });
+    }
 
-        nextBtn.addEventListener('click', () => {
-            let nextIndex = currentIndex + 1;
-            if (nextIndex >= allImageSources.length) {
-                nextIndex = 0; // Boucle
-            }
-            showImage(nextIndex);
-        });
+    // --- DATE DE MISE À JOUR ---
+    // GitHub Pages indique la date de publication ; sinon la date écrite dans la page reste affichée.
+    const updated = $('#last-updated');
+    const modified = new Date(document.lastModified);
+    if (location.hostname.endsWith('pouginjason.be') && !isNaN(modified) && Date.now() - modified > 60000) {
+        updated.textContent = modified.toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+        updated.dateTime = modified.toISOString().slice(0, 10);
+    }
 
-        prevBtn.addEventListener('click', () => {
-            let prevIndex = currentIndex - 1;
-            if (prevIndex < 0) {
-                prevIndex = allImageSources.length - 1; // Boucle
-            }
-            showImage(prevIndex);
-        });
-
-        // Initialiser la galerie
-        if (allImageSources.length > 0) {
-            showImage(0);
-        }
+    // --- GALERIE DE PROJET AVEC MINIATURES ---
+    const gallery = $('#project-gallery');
+    if (gallery) {
+        const mainImage = $('.gallery-main-image img', gallery);
+        const strip = $('.gallery-thumbnails', gallery);
+        const thumbnails = $$('.thumbnail', gallery);
+        const count = $('.gallery-count', gallery);
+        let current = 0;
+        const showImage = index => {
+            current = (index + thumbnails.length) % thumbnails.length;
+            const thumb = thumbnails[current];
+            mainImage.src = $('img', thumb).src;
+            mainImage.alt = `Capture ${current + 1} de l'application Pointeuse LPF`;
+            count.textContent = `${current + 1} / ${thumbnails.length}`;
+            thumbnails.forEach(t => {
+                t.classList.toggle('active-thumbnail', t === thumb);
+                t.setAttribute('aria-pressed', t === thumb);
+            });
+            // On ne fait défiler que la bande de miniatures, pas la page
+            strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+        };
+        thumbnails.forEach((thumb, index) => thumb.addEventListener('click', () => showImage(index)));
+        $('.next-btn', gallery).addEventListener('click', () => showImage(current + 1));
+        $('.prev-btn', gallery).addEventListener('click', () => showImage(current - 1));
+        showImage(0);
     }
 });
