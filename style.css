@@ -129,11 +129,11 @@ section { padding: clamp(5rem, 13vh, 9rem) 0; }
 .js .hero-text > :nth-child(4) { animation-delay: .24s; }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 
-/* Portrait : le visage dépasse de l'anneau (dessiné par scene.js) */
-.portal { position: relative; justify-self: center; width: min(76%, 58svh); aspect-ratio: 1; cursor: pointer; }
+/* Portrait, entouré par l'anneau que dessine scene.js */
+.portal { position: relative; justify-self: center; width: min(84%, 64svh); aspect-ratio: 1; cursor: pointer; }
 .portal-disc { position: absolute; inset: 3%; border-radius: 50%; background: radial-gradient(circle at 34% 22%, #4d5bff 0, #2126a8 38%, #0b0d52 78%); }
 html.no-gl .portal-disc, html:not(.js) .portal-disc { box-shadow: 0 0 0 clamp(14px, 1.8vw, 26px) var(--mark); }
-.portal img { position: absolute; width: 125.4%; max-width: none; left: -12.7%; top: -12.7%; user-select: none; }
+.portal img { position: absolute; inset: 3%; width: 94%; user-select: none; }
 .js .portal { animation: portal-in 1s var(--out) both; }
 @keyframes portal-in { from { opacity: 0; transform: scale(.8); } }
 
@@ -299,7 +299,9 @@ html.no-gl .with-spot, html:not(.js) .with-spot { grid-template-columns: 1fr; }
 .skills-list { list-style: none; display: flex; flex-wrap: wrap; gap: .3em .75em; font: 500 clamp(1.35rem, 3.1vw, 2.7rem)/1.25 var(--title); letter-spacing: -.03em; margin-top: 1.5rem; }
 .skills-list li { transition: color var(--fast); }
 .skills-list li:hover { color: var(--link); }
-.about-lead { font: 400 clamp(1.4rem, 3vw, 2.6rem)/1.3 var(--title); letter-spacing: -.03em; max-width: 24em; text-wrap: pretty; }
+.about-container { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.about-photo { width: 100%; border-radius: var(--r); }
+.about-lead { font: 400 clamp(1.35rem, 2.5vw, 2.2rem)/1.3 var(--title); letter-spacing: -.03em; max-width: 24em; text-wrap: pretty; }
 .about h2 { font: 600 1.15rem/1.4 var(--text); letter-spacing: 0; color: var(--link); }
 .about-text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(2rem, 5vw, 5rem); margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 1.12rem; }
 
@@ -467,6 +469,8 @@ img.is-loading { background: linear-gradient(100deg, var(--panel) 40%, var(--pan
         /* Les mots s'allument l'un après l'autre */
         .skills-list li { animation: light linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; }
         @keyframes light { from { opacity: .18; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+        .about-photo { animation: photo linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+        @keyframes photo { from { clip-path: inset(22% 14% round 60px); } to { clip-path: inset(0 round 28px); } }
         .wordmark { animation: word linear both; animation-timeline: view(); animation-range: entry; }
         @keyframes word { from { transform: translateY(45%); } }
     }
@@ -497,8 +501,9 @@ img.is-loading { background: linear-gradient(100deg, var(--panel) 40%, var(--pan
 
     .hero { padding: 0 0 4rem; min-height: 0; }
     .hero-container { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
-    .portal { order: -1; width: min(62vw, 38svh); margin-top: 3.2rem; }
-    .project-head, .about-text, .faq-container, .contact-container { grid-template-columns: minmax(0, 1fr); }
+    .portal { order: -1; width: min(66vw, 40svh); margin-top: 2rem; }
+    .project-head, .about-container, .about-text, .faq-container, .contact-container { grid-template-columns: minmax(0, 1fr); }
+    .about-photo { order: -1; aspect-ratio: 1; object-fit: cover; object-position: 50% 22%; }
     .faq h2 { position: static; }
     .with-spot { grid-template-columns: minmax(0, 1fr) 30vw; gap: 1rem; }
     .spot-left { grid-template-columns: minmax(0, 1fr); }
@@ -547,7 +552,8 @@ img.is-loading { background: linear-gradient(100deg, var(--panel) 40%, var(--pan
     h1 { font-size: 24pt; } h2 { font-size: 16pt; margin-bottom: .75rem; } h3 { font-size: 13pt; }
     h2, h3 { break-after: avoid; position: static !important; }
     details, .project-meta, .thumbnail { break-inside: avoid; }
-    .hero-container, .faq-container, .with-spot { display: block; }
+    .hero-container, .about-container, .faq-container, .with-spot { display: block; }
+    .about-photo { display: none; }
     .project-details-grid { grid-template-columns: 2fr 1fr; gap: 2rem; margin: 1rem 0; }
     .project-meta { position: static; }
     .gallery-thumbnails { display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; }

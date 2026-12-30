@@ -40,7 +40,7 @@
     vec3 knot(float t){ float r=2.+cos(3.*t); return vec3(r*cos(2.*t),r*sin(2.*t),1.25*sin(3.*t))/3.1; }
     vec3 shape(vec2 uv){                                                   // mélange de trois formes : anneau, sphère, nœud
         float a=uv.x*TAU, b=uv.y*TAU; vec3 p=vec3(0.);
-        if(uMix.x>.001){ vec3 c=vec3(sin(a),cos(a),0.); float w=1.+.5*snoise(vec3(c.xy*.75,uTime*.3)); p+=uMix.x*(c+(c*cos(b)+vec3(0.,0.,1.)*sin(b))*uTube*w); }
+        if(uMix.x>.001){ vec3 c=vec3(sin(a),cos(a),0.); float w=1.+.32*snoise(vec3(c.xy*.75,uTime*.3)); p+=uMix.x*(c+(c*cos(b)+vec3(0.,0.,1.)*sin(b))*uTube*w); }
         if(uMix.y>.001){ float h=clamp(uv.y,.004,.996)*TAU*.5; p+=uMix.y*.86*vec3(sin(h)*sin(a),cos(h),sin(h)*cos(a)); }
         if(uMix.z>.001){
             vec3 c=knot(a), t=normalize(knot(a+.01)-c), n=normalize(knot(a+.01)+c); n=normalize(n-t*dot(n,t)); vec3 m=cross(t,n);
@@ -206,7 +206,7 @@
         const wasPortal = inPortal;
         inPortal = Boolean(p) && (still.matches ? p.bottom > 0 : scrollY < from + length);
         if (inPortal) {
-            const go = through * through * (3 - 2 * through), start = portal.offsetWidth / 2;
+            const go = through * through * (3 - 2 * through), start = portal.offsetWidth * .525;
             me.x = (p.left + p.width / 2) * (1 - go) + W / 2 * go;
             me.y = (p.top + p.height / 2) * (1 - go) + H / 2 * go;
             me.r = start + (Math.hypot(W, H) * .66 - start) * go * go;
@@ -261,9 +261,9 @@
         const float = still.matches || inPortal ? 0 : Math.sin(time * 1.3) * .05, r = me.r * (inPortal ? .6 + .4 * born : 1);
         gl.useProgram(body.p);
         const u = body.u;
-        const yaw = me.tx * (inPortal ? .34 : .5) * tilt + spin + (inPortal ? .16 * tilt : form === FORMS.knot || form === FORMS.ring ? turn : 0);
+        const yaw = me.tx * (inPortal ? .2 : .5) * tilt + spin + (inPortal ? .06 * tilt : form === FORMS.knot || form === FORMS.ring ? turn : 0);
         gl.uniform4f(u.uPlace, me.x / W * 2 - 1, 1 - (me.y + float * me.r) / H * 2, r / W * 2, r / H * 2);
-        gl.uniformMatrix3fv(u.uRot, false, rotation(yaw, (me.ty * .34 + (inPortal ? -.12 : .15)) * tilt));
+        gl.uniformMatrix3fv(u.uRot, false, rotation(yaw, (me.ty * (inPortal ? .2 : .34) + (inPortal ? -.05 : .15)) * tilt));
         gl.uniform3fv(u.uColor, me.color);
         gl.uniform1f(u.uDark, dark); gl.uniform1f(u.uAlpha, alpha * born); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uTube, tube);
         gl.uniform3fv(u.uMix, me.mix); gl.uniform4f(u.uPoke, ...pokeDir, poke);
