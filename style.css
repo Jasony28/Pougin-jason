@@ -581,6 +581,11 @@ html:not(.js) .js-only { display: none; }
 .prose h2 { text-align: left; font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
 .prose h2:first-child { margin-top: 0; }
 .prose p + ul, .prose ul + p { margin-top: 1rem; }
+.demo-cta { margin-top: 1.5rem !important; }
+.demo-box { background-color: var(--secondary-bg-color); border: 1px solid var(--card-border); border-radius: var(--border-radius); padding: 2rem; margin-bottom: 4rem; }
+.demo-box h2 { text-align: left; margin-bottom: 0.75rem; }
+.demo-box .btn { margin-top: 1.25rem; }
+.card-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; padding: 0 1rem; }
 .not-found { text-align: center; min-height: 60vh; display: grid; align-items: center; }
 .not-found .btn { margin: 2rem 0.35rem 0; }
 
@@ -957,7 +962,7 @@ img.is-loading {
         --bg-color: white; --card-bg: white; --secondary-bg-color: white;
         --text-color: black; --card-border: #bbb; --accent-texte: black;
     }
-    .navbar, .floating-actions, .cookie-banner, .toast, .reading-progress, .skip-link, .page-tools, .hero-actions,
+    .navbar, .floating-actions, .cookie-banner, .toast, .reading-progress, .skip-link, .page-tools, .demo-cta, .demo-box, .card-actions, .hero-actions,
     .contact, .footer-links, .gallery-btn, .gallery-count, .gallery-main-image, dialog { display: none !important; }
     * { box-shadow: none !important; animation: none !important; transition: none !important; }
     .js .project-card, .js .service-card, .js .skills-grid, .js .about-container { opacity: 1 !important; transform: none !important; }
