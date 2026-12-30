@@ -3,20 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jason Pougin - Développeur Web Freelance</title>
+    <title>Jason Pougin - Développeur web freelance</title>
     <meta name="description" content="Jason Pougin crée des sites et des applications web sur mesure. Testez ses projets en ligne et dessinez la maquette du vôtre.">
     <meta name="author" content="Jason Pougin">
     <meta name="theme-color" content="#07082b">
     <link rel="canonical" href="https://www.pouginjason.be/">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Jason Pougin">
     <meta property="og:locale" content="fr_BE">
-    <meta property="og:title" content="Jason Pougin - Développeur Web Freelance">
+    <meta property="og:title" content="Jason Pougin - Développeur web freelance">
     <meta property="og:description" content="Jason Pougin crée des sites et des applications web sur mesure. Testez ses projets en ligne et dessinez la maquette du vôtre.">
     <meta property="og:image" content="https://www.pouginjason.be/Photo/og-image.png">
     <meta property="og:url" content="https://www.pouginjason.be/">
     <meta name="twitter:card" content="summary_large_image">
 
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
     <link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,6 +36,60 @@
     <script src="script.js" defer></script>
     <script src="studio.js" defer></script>
     <script src="scene.js" defer></script>
+    <!-- Fiche d'identité du site, lue par les moteurs de recherche -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://www.pouginjason.be/#site",
+          "name": "Jason Pougin",
+          "alternateName": [
+            "Pougin Jason",
+            "pouginjason.be"
+          ],
+          "url": "https://www.pouginjason.be/",
+          "inLanguage": "fr-BE",
+          "publisher": {
+            "@id": "https://www.pouginjason.be/#jason"
+          }
+        },
+        {
+          "@type": "ProfilePage",
+          "@id": "https://www.pouginjason.be/#page",
+          "url": "https://www.pouginjason.be/",
+          "name": "Jason Pougin - Développeur web freelance",
+          "inLanguage": "fr-BE",
+          "isPartOf": {
+            "@id": "https://www.pouginjason.be/#site"
+          },
+          "mainEntity": {
+            "@id": "https://www.pouginjason.be/#jason"
+          }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://www.pouginjason.be/#jason",
+          "name": "Jason Pougin",
+          "givenName": "Jason",
+          "familyName": "Pougin",
+          "url": "https://www.pouginjason.be/",
+          "image": "https://www.pouginjason.be/Photo/jason-pougin-portrait.webp",
+          "jobTitle": "Développeur web freelance",
+          "description": "Jason Pougin crée des sites et des applications web sur mesure.",
+          "knowsAbout": [
+            "Création de sites web",
+            "Applications web",
+            "JavaScript",
+            "React",
+            "Accessibilité web",
+            "SEO"
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
     <a href="#contenu" class="skip-link">Aller au contenu</a>
@@ -72,7 +128,7 @@
             </div>
             <div class="portal" data-portal>
                 <div class="portal-disc"></div>
-                <img src="Photo/jason.webp" alt="Portrait de Jason Pougin" width="1000" height="1000" fetchpriority="high">
+                <img src="Photo/jason-pougin.webp" alt="Portrait de Jason Pougin" width="1000" height="1000" fetchpriority="high">
             </div>
         </div>
     </header>
@@ -209,7 +265,7 @@
                         <p>Je travaille en étroite collaboration avec mes clients, pour que le résultat final ne soit pas seulement beau, mais réponde parfaitement à leurs objectifs.</p>
                     </div>
                 </div>
-                <img class="about-photo" src="Photo/jason-portrait.webp" alt="Jason Pougin, souriant, en veste bleu marine" width="960" height="1200" loading="lazy" decoding="async">
+                <img class="about-photo" src="Photo/jason-pougin-portrait.webp" alt="Jason Pougin, souriant, en veste bleu marine" width="960" height="1200" loading="lazy" decoding="async">
             </div>
         </section>
 
