@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- RECHERCHE SUR LE SITE ---
     // L'index est construit à partir des titres des pages : il reste à jour tout seul.
     // Pour rendre un nouveau projet trouvable, ajoutez sa page ici.
-    const searchPages = ['index.html', 'projet-petites-fees.html', 'projet-pointeuse.html', 'confidentialite.html'];
+    const searchPages = ['index.html', 'projet-petites-fees.html', 'projet-pointeuse.html', 'confidentialite.html', 'mentions-legales.html'];
     const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
     let indexPromise;
     const loadIndex = async () => {
@@ -457,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 successBox.focus();
                 window.Scene?.celebrate();
             } catch {
-                $('p', errorBox).textContent = "Votre message n'a pas pu être envoyé. Vérifiez votre connexion et réessayez. Votre texte est conservé.";
+                $('p', errorBox).textContent = "Votre message n'a pas pu être envoyé. Vérifiez votre connexion et réessayez, ou écrivez-moi à contact@pouginjason.be. Votre texte est conservé.";
                 errorBox.hidden = false;
             } finally {
                 sending = false;
