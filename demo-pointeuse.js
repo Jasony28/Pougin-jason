@@ -650,8 +650,8 @@
     darkMedia.addEventListener('change', paint);
     const route = () => {
         const [view, page, arg] = location.hash.slice(1).split('/');
-        const v = pages[view] ? view : 'employe';
-        return [v, pages[v][page] ? page : Object.keys(pages[v])[0], arg];
+        const v = Object.hasOwn(pages, view) ? view : 'employe';
+        return [v, Object.hasOwn(pages[v], page ?? '') ? page : Object.keys(pages[v])[0], arg];
     };
     function render() {
         const [view, page, arg] = route(), list = Object.entries(pages[view]);
