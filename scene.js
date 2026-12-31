@@ -2,7 +2,7 @@
 // Dans l'accueil, elle forme un anneau autour du portrait. En défilant, on passe à travers,
 // puis elle réapparaît sur les éléments [data-spot] en changeant de forme.
 // Les grains de lumière (grains.js) se dessinent sur la même surface.
-// Sans WebGL, un simple anneau dessiné en CSS reste affiché.
+// Sans WebGL, sans carte graphique ou sur un appareil trop lent, un simple anneau dessiné en CSS reste affiché.
 (() => {
     const root = document.documentElement;
     const portal = document.querySelector('[data-portal]');
@@ -11,7 +11,12 @@
     canvas.className = 'space';
     canvas.setAttribute('aria-hidden', 'true');
     const gl = (portal || spots.length) && canvas.getContext('webgl2', { alpha: true, antialias: true });
-    if (!gl) { root.classList.add('no-gl'); return; }
+    // Sans carte graphique, le processeur dessinerait tout et la page se figerait
+    const software = () => {
+        const info = gl.getExtension('WEBGL_debug_renderer_info');
+        return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    };
+    if (!gl || software()) { root.classList.add('no-gl'); return; }
 
     /* ---------- Programmes de la carte graphique ---------- */
     const NOISE = `
@@ -178,7 +183,7 @@
     const me = { x: 0, y: 0, r: 0, tx: 0, ty: 0, mix: [1, 0, 0], color: [...GREEN], ready: false };
     let tint = null, pointer = null, poke = 0, pokeDir = [0, 0, 1], spin = 0, turn = 0, birth = still.matches ? 1 : 0, inPortal = true;
     let time = 0, travel = 0, speed = 0, W = 0, H = 0, quality = 1, last = 0, lastScroll = scrollY, crossing = 0, running = false, frames = 0, drawn = true;
-    let elapsed = 0, counted = -40, tries = 0, first = 0, capped = false;
+    let paces = [], elapsed = 0, warmup = 40, tries = 0, first = 0, capped = false, over = false;
     const ease = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -316,12 +321,38 @@
 
     /* ---------- Boucle ---------- */
     const adapt = pace => {
+        if (pace > .12 || (tries > 1 && pace > .05)) { giveUp(); return; }       // même allégée, la scène reste saccadée : on s'en passe
         if (pace < .024 || capped) return;
         if (tries === 2 && pace > first * .85) { capped = true; quality = 1; }   // c'est l'appareil qui limite la cadence (économie d'énergie) : inutile d'abîmer l'image
         else if (quality > .5) { if (!tries++) first = pace; quality = Math.max(.5, quality * .8); }
         else return;
         grains?.density(quality * quality);
         resize();
+    };
+    // Durée d'image habituelle (médiane) sur 45 images, ou sur 1,5 s quand l'appareil est lent. Le démarrage ne compte pas.
+    const measure = raw => {
+        elapsed += raw;
+        if (warmup > 0) { if (!--warmup || elapsed > 2.5) warmup = elapsed = 0; return; }
+        paces.push(raw);
+        if (paces.length < 45 && (elapsed < 1.5 || paces.length < 8)) return;    // 8 images au moins : une longue pause isolée ne compte pas
+        const pace = paces.sort((a, b) => a - b)[paces.length >> 1];
+        paces = []; elapsed = 0;
+        adapt(pace);
+    };
+    // Passe à la version fixe. Des parties de la page changent de hauteur : ce que le visiteur regarde doit rester en place.
+    const giveUp = () => {
+        if (over) return;
+        over = true; running = false;
+        const seen = document.elementFromPoint(W / 2, H / 2), mark = seen?.closest('.hero') ? null : seen?.closest('.film-stage') || seen;
+        const top = mark?.getBoundingClientRect().top;
+        root.style.overflowAnchor = 'none';                                      // sinon le navigateur corrigerait aussi, donc deux fois
+        root.classList.remove('gl', 'grains');
+        root.classList.add('no-gl', 'no-grains');
+        document.querySelectorAll('.is-lit').forEach(el => el.classList.remove('is-lit'));
+        canvas.remove();
+        delete window.Scene;
+        if (mark) scrollBy({ top: mark.getBoundingClientRect().top - top, behavior: 'instant' });
+        requestAnimationFrame(() => { root.style.overflowAnchor = ''; });
     };
     const frame = now => {
         if (!running) return;
@@ -331,12 +362,12 @@
         // Rien à l'écran et page immobile : une image sur trois suffit, pour ménager la batterie
         if (drawn || scrollY !== lastScroll || Math.abs(speed) > .02 || frames++ % 3 === 0) drawn = draw(dt, Math.min(raw, .5));
         // Appareil trop lent : on baisse la finesse de l'image plutôt que la fluidité
-        if (raw < .5 && ++counted > 0) { elapsed += raw; if (counted === 45) { adapt(elapsed / 45); elapsed = counted = 0; } }
+        measure(raw);
         requestAnimationFrame(frame);
     };
-    const once = () => { if (still.matches) requestAnimationFrame(() => draw(1)); };
+    const once = () => { if (still.matches && !over) requestAnimationFrame(() => draw(1)); };
     const play = () => {
-        const go = !document.hidden && !still.matches;
+        const go = !document.hidden && !still.matches && !over;
         if (go && !running) { running = true; last = 0; requestAnimationFrame(frame); } else if (!go) running = false;
         once();
     };
@@ -356,7 +387,7 @@
     addEventListener('scroll', once, { passive: true });
     addEventListener('resize', () => { resize(); once(); });
     new MutationObserver(once).observe(root, { attributes: true, attributeFilter: ['class'] });
-    canvas.addEventListener('webglcontextlost', () => { running = false; root.classList.replace('gl', 'no-gl'); canvas.remove(); });
+    canvas.addEventListener('webglcontextlost', giveUp);
 
     window.Scene = {
         color(hex) { tint = rgb(hex); once(); },

@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => onScreen[entry.isIntersecting ? 'add' : 'delete'](entry.target));
         $('.floating-contact').classList.toggle('is-hidden', onScreen.size > 0);
     });
-    $$('.hero, .film-stage, .studio-actions, #contact').forEach(el => contactObserver.observe(el));
+    $$('.hero, .film-stage, .studio-grid, #contact').forEach(el => contactObserver.observe(el));
 
     // --- ANIMATIONS D'APPARITION ---
     // Découpe un titre en mots, pour les faire monter l'un après l'autre
@@ -300,7 +300,11 @@ document.addEventListener('DOMContentLoaded', () => {
         $('.skip-link').after(banner);
     };
     saveUtm();
-    if (!consent()) showCookieBanner();
+    // Sans provenance dans le lien, il n'y a rien à retenir : on ne demande rien.
+    // Sinon on attend le premier défilement, pour ne pas cacher le titre à l'arrivée sur un téléphone.
+    if (!consent() && Object.keys(urlUtm).length) {
+        addEventListener('scroll', () => { if (!consent()) showCookieBanner(); }, { once: true, passive: true });
+    }
     $$('[data-cookie-settings]').forEach(btn => btn.addEventListener('click', () => {
         showCookieBanner();
         $('.cookie-banner button').focus();
