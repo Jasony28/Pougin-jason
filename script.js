@@ -507,7 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
             current = (index + thumbnails.length) % thumbnails.length;
             const thumb = thumbnails[current];
             mainImage.src = $('img', thumb).src;
-            mainImage.alt = `Capture ${current + 1} de l'application ${gallery.dataset.name}`;
+            mainImage.alt = thumb.dataset.alt || `Capture ${current + 1} de l'application ${gallery.dataset.name}`;
             count.textContent = `${current + 1} / ${thumbnails.length}`;
             thumbnails.forEach(t => {
                 t.classList.toggle('active-thumbnail', t === thumb);
