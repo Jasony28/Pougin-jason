@@ -457,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 successBox.focus();
                 window.Scene?.celebrate();
             } catch {
-                $('p', errorBox).textContent = "Votre message n'a pas pu être envoyé. Vérifiez votre connexion et réessayez, ou écrivez-moi à contact@pouginjason.be. Votre texte est conservé.";
+                $('p', errorBox).textContent = "Votre message n'a pas pu être envoyé. Vérifiez votre connexion et réessayez, ou écrivez-moi à jasonpouginpro@gmail.com. Votre texte est conservé.";
                 errorBox.hidden = false;
             } finally {
                 sending = false;
