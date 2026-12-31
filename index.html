@@ -369,6 +369,8 @@
                         <textarea id="message" name="message" rows="7" required aria-describedby="message-error"></textarea>
                         <p class="field-error" id="message-error" hidden></p>
                     </div>
+                    <!-- Piège à robots : invisible pour les visiteurs. S'il est rempli, Formspree ignore le message. -->
+                    <label class="form-extra">Laissez ce champ vide <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary">Envoyer</button>
                         <button type="button" class="btn btn-secondary js-only" id="form-clear">Effacer</button>
