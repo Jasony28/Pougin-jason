@@ -554,7 +554,7 @@ h1.split .w > span { animation: word-up 1.1s var(--out) calc(var(--i) * 60ms + .
 @media (max-width: 1080px) and (min-height: 560px) {
     .studio-grid { --mock: clamp(150px, 25vh, 320px); display: flex; flex-direction: column; align-items: stretch; }
     .studio-view { display: contents; }
-    .mock-window { order: -1; position: sticky; top: 76px; z-index: 20; }
+    .mock-window { order: -1; position: sticky; top: 76px; z-index: 20; box-shadow: 0 -26px var(--bg), 0 16px var(--bg); }  /* l'ombre unie cache les choix qui dépassent des coins arrondis */
     .studio-grid:has(#studio-name:focus) .mock-window { position: static; }  /* le clavier du téléphone prend déjà la moitié de l'écran */
     .mock { height: var(--mock); min-height: 0; }
     .studio-actions, .studio-view .form-note { margin-top: 0; }
